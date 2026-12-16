@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="830" viewBox="0 0 1120 830" role="img" aria-labelledby="title desc">
+<title id="title">RUA-R 的并行规划与执行时序</title>
+<desc id="desc">LIBERO 首帧同时发给快模型和主模型。单一控制器先检查快模型给出的目标像素，再按主模型的完整指令接续执行。改令后停掉旧动作，把新指令和当前画面交回主模型。图下方是黄油入篮单次实测，首次移动在 3.82 秒，可执行的第一段程序在 7.44 秒到达，10.13 秒收齐回复，10.89 秒任务达标。</desc>
+<rect width="1120" height="830" rx="18" fill="#fffefa"/>
+<rect x="1" y="1" width="1118" height="828" rx="17" fill="none" stroke="#ced8d1" stroke-width="2"/>
+<g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" fill="#122e2b">
+<g font-weight="600">
+<text x="36" y="50" font-size="31">定位和规划同时开始，控制器逐步执行</text>
+<text x="1083" y="47" text-anchor="end" font-family="Arial,sans-serif" font-size="19" letter-spacing="1.8" fill="#496864">RUA-R   /   LIBERO</text>
+</g>
+<path d="M36 73H1084" stroke="#ccd7d0" stroke-width="2"/>
+
+<!-- Observation and simultaneous fan-out. -->
+<rect x="35" y="145" width="210" height="204" rx="13" fill="#f5f3ec" stroke="#d2d6ca" stroke-width="2"/>
+<g text-anchor="middle">
+<text x="140" y="180" font-size="24" font-weight="600">首帧与指令</text>
+<text x="140" y="325" font-size="21">把黄油放进篮子</text>
+</g>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M58 272H221" stroke="#aab7b0" stroke-width="3"/>
+<path d="M107 197V210M87 233V220L96 212H118L127 220V233" stroke="#24443f" stroke-width="7" fill="none"/>
+<rect x="96" y="201" width="22" height="14" rx="4" fill="#24443f"/>
+<path d="M82 251H119V269H82Z" fill="#f4bc42" stroke="#ab7020" stroke-width="2"/>
+<path d="M82 251L93 243H130L119 251Z" fill="#ffe395" stroke="#ab7020" stroke-width="2"/>
+<path d="M119 251L130 243V261L119 269Z" fill="#d9942a" stroke="#ab7020" stroke-width="2"/>
+<path d="M161 239L169 269H207L215 239ZM174 238Q188 207 201 238" fill="none" stroke="#24443f" stroke-width="4"/>
+<path d="M159 239H217M179 249L181 260M196 249L194 260" stroke="#24443f" stroke-width="4"/>
+</g>
+<path d="M245 247H273" stroke="#486661" stroke-width="3"/>
+<path d="M273 247V172Q273 162 283 162H304" fill="none" stroke-width="3" stroke="#00745c"/>
+<path d="M273 247V320Q273 330 283 330H304" fill="none" stroke-width="3" stroke="#315b9b"/>
+<path d="M299 154L313 162L299 170Z" fill="#00745c"/>
+<path d="M299 322L313 330L299 338Z" fill="#315b9b"/>
+<circle cx="273" cy="247" r="6" fill="#345b54"/>
+
+<!-- Fast pixel request and long-running tool stream. -->
+<rect x="314" y="99" width="287" height="127" rx="13" fill="#e1f4ea" stroke="#98d3bb" stroke-width="2"/>
+<rect x="314" y="267" width="287" height="127" rx="13" fill="#e9f0fb" stroke="#b7cbea" stroke-width="2"/>
+<g font-size="25" font-weight="600">
+<text x="337" y="135" fill="#00624f">快模型</text>
+<text x="337" y="303" fill="#234f8a">主模型</text>
+</g>
+<g font-size="19" font-family="Arial,sans-serif" text-anchor="end" font-weight="600">
+<text x="579" y="134" fill="#00624f">6.2 Sol-Plus</text>
+<text x="579" y="302" fill="#234f8a">6.3 Astra</text>
+</g>
+<g font-size="21">
+<text x="337" y="174">单张图定位第一个目标</text>
+<text x="337" y="205" fill="#38605a">只在首轮请求一次</text>
+<text x="337" y="342">两路图规划完整动作</text>
+<text x="337" y="373" fill="#48668b">边生成边返回工具参数</text>
+</g>
+<path d="M601 162H712" stroke="#00745c" stroke-width="3"/><path d="M707 154L721 162L707 170Z" fill="#00745c"/>
+<path d="M601 330H712" stroke="#315b9b" stroke-width="3"/><path d="M707 322L721 330L707 338Z" fill="#315b9b"/>
+<g text-anchor="middle" font-size="20" font-weight="600">
+<text x="660" y="148" fill="#00624f">像素坐标</text>
+<text x="660" y="316" fill="#234f8a">程序片段</text>
+</g>
+
+<!-- Both proposals reach the same serial executor. -->
+<rect x="722" y="99" width="362" height="295" rx="13" fill="#f5f8f5" stroke="#8ea9a4" stroke-width="2"/>
+<path d="M722 141V112Q722 99 735 99H1071Q1084 99 1084 112V141Z" fill="#143c36"/>
+<text x="903" y="128" fill="#fff" font-size="23" font-weight="600" text-anchor="middle">控制器逐条检查和执行</text>
+<text x="745" y="176" font-size="23" font-weight="600" fill="#00624f">先空手靠近，最多 8 cm</text>
+<text x="745" y="208" font-size="21">检查深度、夹爪和可达性</text>
+<text x="745" y="237" font-size="20" fill="#456560">条件不满足就跳过这一步</text>
+<path d="M745 256H1061" stroke="#c4d1ca" stroke-width="2"/>
+<text x="745" y="293" font-size="23" font-weight="600" fill="#234f8a">先执行完整的移动指令</text>
+<text x="745" y="327" font-size="21">收齐程序，核对已走过的部分</text>
+<text x="745" y="359" font-size="21">从当前位置继续抓取和放置</text>
+
+<!-- Distinct path for mid-episode instruction changes. -->
+<path d="M1049 394V437Q1049 449 1037 449H406Q395 449 395 438V404" stroke="#a04e22" fill="none" stroke-width="3" stroke-dasharray="7 5"/>
+<path d="M387 410L395 395L403 410Z" fill="#a04e22"/>
+<rect x="429" y="426" width="589" height="44" fill="#fffefa"/>
+<text x="723" y="457" font-size="22" fill="#93461e" text-anchor="middle" font-weight="600">中途改令时，停止旧动作，用新画面和新指令重新规划</text>
+
+<!-- Durations are proportional in the chart. Time zero is the start of the episode. -->
+<path d="M36 487H1084" stroke="#ccd7d0" stroke-width="2"/>
+<text x="36" y="532" font-size="27" font-weight="600">黄油入篮的一轮实测</text>
+<text x="1083" y="531" font-size="20" text-anchor="end" fill="#4b6660">从环境就绪开始计时，包含模型等待</text>
+<g font-size="22" font-weight="600">
+<text x="38" y="592" fill="#00624f">快模型</text>
+<text x="38" y="654" fill="#234f8a">主模型</text>
+<text x="38" y="721">机械臂</text>
+</g>
+<g stroke="#c9d6d0" stroke-width="2">
+<path d="M165 559V749M165 713H1064"/>
+<path d="M480 559V749M779 559V749M1001 559V749M1064 559V749" stroke-dasharray="5 5"/>
+</g>
+<rect x="179" y="563" width="301" height="42" rx="6" fill="#08755e"/>
+<text x="329" y="591" font-size="21" font-weight="600" text-anchor="middle" fill="#fff">定位黄油</text>
+<rect x="179" y="625" width="822" height="42" rx="6" fill="#335c97"/>
+<path d="M779 625H995Q1001 625 1001 631V661Q1001 667 995 667H779Z" fill="#244a82"/>
+<path d="M219 646H249M268 646H276M299 646H329M347 646H370M390 646H422" stroke="#bcd0ea" stroke-width="5" stroke-linecap="round"/>
+<text x="629" y="653" font-size="21" font-weight="600" text-anchor="middle" fill="#fff">生成第一段移动指令</text>
+<text x="890" y="653" font-size="21" font-weight="600" text-anchor="middle" fill="#fff">继续生成后续动作</text>
+<path d="M480 625V667" stroke="#b3e0d6" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 605V625M480 667V700" stroke="#08755e" stroke-width="3" fill="none"/>
+<path d="M473 694L480 705L487 694Z" fill="#08755e"/>
+<path d="M779 667V700M1001 667V700" stroke="#335c97" stroke-width="3" fill="none"/>
+<path d="M772 694L779 705L786 694Z M994 694L1001 705L1008 694Z" fill="#335c97"/>
+<rect x="480" y="705" width="8" height="16" rx="3" fill="#08755e"/>
+<rect x="779" y="705" width="11" height="16" rx="3" fill="#335c97"/>
+<rect x="1001" y="705" width="63" height="16" rx="3" fill="#143c36"/>
+<circle cx="1064" cy="713" r="8" stroke="#fffefa" stroke-width="2" fill="#143c36"/>
+<g font-size="22" font-weight="600">
+<text x="165" y="763" text-anchor="middle">0 s</text>
+<text x="480" y="763" text-anchor="middle" fill="#00624f">3.82 s</text>
+<text x="779" y="763" text-anchor="middle" fill="#234f8a">7.44 s</text>
+<text x="1002" y="763" text-anchor="end" fill="#234f8a">10.13 s</text>
+</g>
+<g font-size="20">
+<text x="165" y="796" text-anchor="middle">就绪</text>
+<text x="480" y="796" text-anchor="middle">先靠近 16 步</text>
+<text x="779" y="796" text-anchor="middle">再移动 24 步</text>
+<text x="1002" y="796" text-anchor="end">收齐程序</text>
+</g>
+<path d="M1064 705V588H1040" stroke="#143c36" stroke-width="2.5" fill="none"/>
+<text x="1028" y="595" font-size="23" fill="#143c36" font-weight="600" text-anchor="end">10.89 s  黄油入篮</text>
+</g>
+</svg>

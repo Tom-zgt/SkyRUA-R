@@ -1,0 +1,10 @@
+[
+  {"key":"o0-6","suite":"libero_object","before":0,"after":6,"trigger":"approach"},
+  {"key":"o6-5","suite":"libero_object","before":6,"after":5,"trigger":"approach"},
+  {"key":"o7-1","suite":"libero_object","before":7,"after":1,"trigger":"approach"},
+  {"key":"g8-1","suite":"libero_goal","before":8,"after":1,"trigger":"lift"},
+  {"key":"g8-4","suite":"libero_goal","before":8,"after":4,"trigger":"lift"},
+  {"key":"g2-9","suite":"libero_goal","before":2,"after":9,"trigger":"lift"},
+  {"key":"l0-1","suite":"libero_10","before":0,"after":1,"trigger":"approach"},
+  {"key":"l1-0","suite":"libero_10","before":1,"after":0,"trigger":"approach"}
+]

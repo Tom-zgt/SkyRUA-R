@@ -1,0 +1,12 @@
+[
+ {"key":"s0-other","suite":"libero_spatial","before":0,"trigger":"approach","track":"akita_black_bowl_1","goal":[["on","akita_black_bowl_2","plate_1"]],"text":"put the other black bowl beside the ramekin, farther from the plate, on the plate"},
+ {"key":"s4-stove","suite":"libero_spatial","before":4,"trigger":"lift","track":"akita_black_bowl_1","goal":[["on","akita_black_bowl_1","flat_stove_1_cook_region"]],"text":"place the same bowl from the drawer on the stove instead of the plate"},
+ {"key":"g0-reverse","suite":"libero_goal","before":0,"trigger":"partial_drawer","track":"wooden_cabinet_1_middle_region","goal":[["close","wooden_cabinet_1_middle_region"]],"text":"push the partially opened middle drawer completely shut again"},
+ {"key":"g7-reverse","suite":"libero_goal","before":7,"trigger":"partial_switch","track":"flat_stove_1","goal":[["turnoff","flat_stove_1"]],"text":"reverse the movement of the stove switch and push it fully back to its off position"},
+ {"key":"g2-plate","suite":"libero_goal","before":2,"trigger":"lift","track":"wine_bottle_1","goal":[["on","wine_bottle_1","plate_1"]],"text":"stand the same wine bottle on the plate instead of the cabinet"},
+ {"key":"g8-carry","suite":"libero_goal","before":8,"trigger":"carry","track":"akita_black_bowl_1","goal":[["on","akita_black_bowl_1","wooden_cabinet_1_top_side"]],"text":"put the bowl on the top of the drawer"},
+ {"key":"o0-milk","suite":"libero_object","before":0,"trigger":"first_lift","track":"alphabet_soup_1","goal":[["in","milk_1","basket_1_contain_region"]],"text":"put the milk carton in the basket instead of the alphabet soup"},
+ {"key":"o6-juice","suite":"libero_object","before":6,"trigger":"lift","track":"butter_1","goal":[["in","orange_juice_1","basket_1_contain_region"]],"text":"put down the butter outside the basket, then put the orange juice in the basket instead"},
+ {"key":"l0-partial","suite":"libero_10","before":0,"trigger":"one_done","track":"alphabet_soup_1","goal":[["in","milk_1","basket_1_contain_region"]],"text":"leave the first item in the basket, and add the milk instead of the other item"},
+ {"key":"l3-bottle","suite":"libero_10","before":3,"trigger":"bowl_in","track":"akita_black_bowl_1","goal":[["in","akita_black_bowl_1","white_cabinet_1_bottom_region"],["open","white_cabinet_1_bottom_region"],["on","wine_bottle_1","white_cabinet_1_top_side"]],"text":"leave the bowl in the bottom drawer and leave the drawer open. Put the wine bottle on top of the white cabinet"}
+]

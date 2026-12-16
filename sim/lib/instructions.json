@@ -1,0 +1,12 @@
+{
+  "libero_spatial_t0": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+  "libero_object_t6": "pick up the butter and place it in the basket",
+  "libero_goal_t0": "open the middle drawer of the cabinet",
+  "libero_goal_t7": "turn on the stove",
+  "libero_object_t0": "pick up the alphabet soup and place it in the basket",
+  "libero_goal_t8": "put the bowl on the plate",
+  "libero_spatial_t4": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+  "libero_goal_t2": "put the wine bottle on top of the cabinet",
+  "libero_10_t0": "put both the alphabet soup and the tomato sauce in the basket",
+  "libero_10_t3": "put the black bowl in the bottom drawer of the cabinet and close it"
+}

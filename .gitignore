@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+*.log
+.cache/
+.ruff_cache/
+.venv*/
+deps/
+runs/
+logs/
+.env*
+*.safetensors
+*.ckpt
+*.pt

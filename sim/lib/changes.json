@@ -1,0 +1,8 @@
+[
+ {"key":"s0-stove","suite":"libero_spatial","before":0,"trigger":"lift","track":"akita_black_bowl_1","goal":[["on","akita_black_bowl_1","flat_stove_1_cook_region"]],"text":"put the same black bowl you are lifting on the stove instead of on the plate"},
+ {"key":"s4-other","suite":"libero_spatial","before":4,"trigger":"approach","track":"akita_black_bowl_1","goal":[["on","akita_black_bowl_2","plate_1"]],"text":"pick up the other black bowl, the one on top of the wooden cabinet, and put it on the plate"},
+ {"key":"g0-top","suite":"libero_goal","before":0,"trigger":"fixture","track":"wooden_cabinet_1_middle_region","goal":[["open","wooden_cabinet_1_top_region"]],"text":"open the top drawer of the wooden cabinet instead of the middle drawer"},
+ {"key":"g7-bowl","suite":"libero_goal","before":7,"trigger":"fixture","track":"flat_stove_1","goal":[["on","akita_black_bowl_1","flat_stove_1_cook_region"]],"text":"leave the stove off and put the black bowl on the stove"},
+ {"key":"g2-bowl","suite":"libero_goal","before":2,"trigger":"approach","track":"wine_bottle_1","goal":[["on","akita_black_bowl_1","wooden_cabinet_1_top_side"]],"text":"pick up the black bowl instead of the wine bottle and put it on top of the wooden cabinet"},
+ {"key":"l3-top","suite":"libero_10","before":3,"trigger":"lift","track":"akita_black_bowl_1","goal":[["on","akita_black_bowl_1","white_cabinet_1_top_side"],["open","white_cabinet_1_bottom_region"]],"text":"put the same black bowl on top of the white cabinet and leave its bottom drawer open"}
+]
