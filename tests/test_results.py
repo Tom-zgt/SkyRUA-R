@@ -74,3 +74,22 @@ class Results(unittest.TestCase):
         for a, b in zip(chinese_clips, english_clips):
             for key in ["id", "seed", "task", "runs"]:
                 self.assertEqual(a[key], b[key])
+
+    def test_change_catalog_and_deadline(self):
+        runs = read_csv("results/paired.csv")
+        variants = read_csv("results/goal_changes.csv")
+        cases = {r["id"]: r for r in read_csv("cases.csv")}
+        self.assertEqual(len(variants), 20)
+        self.assertEqual(len({r["variant"] for r in variants}), 20)
+        self.assertEqual(Counter(v["task"] for v in variants), {r["task"]: 2 for r in runs})
+        for v in variants:
+            matched = [r for r in runs if cases[r["id"]]["case"] == v["variant"]]
+            self.assertEqual({r["seed"] for r in matched}, {"10", "11", "12"})
+            self.assertTrue(all(r["goal"] == v["new_goal_zh"] for r in matched))
+            spec = next(row for row in json.loads((ROOT / v["spec_file"]).read_text())
+                        if row["key"] == v["variant"])
+            self.assertEqual(v["trigger"], spec["trigger"])
+        for arms, counts in [("O", [17, 16]), ("AB", [12, 33]), ("OAB", [29, 49])]:
+            actual = [sum(float(r[key+"_hit_s"] or "inf") <= 30
+                          for r in runs if r["arm"] in arms) for key in ("base","new")]
+            self.assertEqual(actual, counts)

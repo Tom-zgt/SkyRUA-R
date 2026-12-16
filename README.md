@@ -2,11 +2,17 @@
 
 **English** · [中文](README.zh-CN.md)
 
+**Guangting Zheng** · University of Science and Technology of China
+
 [**Read the interactive article and watch five replays**](https://tom-zgt.github.io/SkyRUA-R/) · [Setup](docs/setup.md) · [Experiment details](docs/experiment.md) · [90 paired trials](results/paired.en.csv)
 
 Can a robot start reaching before a vision-language model finishes writing the grasp program? SkyRUA-R asks a fast model to locate the target while the main model plans the task. A single controller checks reachability, executes complete moves from the stream, and stops obsolete actions when the goal changes. No training is required.
 
 ![Two LIBERO arms start from the same state. The first segment includes the waits. The second shows the motion step by step.](docs/img/butter-en.webp)
+
+## Constructing the evaluation set
+
+**A LIBERO subset with mid-task goal changes.** We selected 10 tasks and designed two changes per task. In one example, the robot starts moving a bowl toward a plate. At lift-off we redirect it to the stove, or during transport we redirect it to the cabinet top. The [20 variants](results/goal_changes.csv) specify when the goal changes and what the robot must do next. Three initial states per instruction give 30 original pairs and 60 changed-goal pairs.
 
 ## Results on LIBERO
 
@@ -57,3 +63,18 @@ node tests/check_table.cjs
 [Method diagram](docs/img/method-en.svg) · [Article in Markdown](docs/blog.md) · [Ablations](results/ablations.csv) · [Replay details](docs/replays/en/catalog.json)
 
 [Freefall](https://github.com/walidboulanouar/freefall) inspired the streaming approach. SkyRUA-R builds on [HexaShell](https://github.com/HexaFuture/HexaShell) and uses tasks from [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO). Obtain third-party software, simulation assets, and model access separately under their respective terms.
+
+## Citation
+
+For the [article citation](docs/skyruar.bib), use the BibTeX below. The [repository citation](CITATION.cff) describes the software.
+
+```bibtex
+@misc{zheng2026skyruar,
+  author = {Zheng, Guangting},
+  title  = {How Much Faster Can a Robot Arm Move with {SkyRUA-R}?},
+  year   = {2026},
+  month  = dec,
+  url    = {https://tom-zgt.github.io/SkyRUA-R/},
+  note   = {University of Science and Technology of China}
+}
+```

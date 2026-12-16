@@ -1,0 +1,21 @@
+﻿task,arm,variant,original,trigger,new_goal,original_zh,trigger_zh,new_goal_zh,category_zh,spec_file,example_id
+libero_spatial_t0,A,s0-stove,Black bowl to plate,lift,Same bowl to stove,指定黑碗放盘,抬起,同一只碗改放炉灶,换落点或操作位置,sim/lib/changes.json,s0-stove@10-A
+libero_spatial_t0,B,s0-other,Black bowl to plate,approach,Other bowl to plate,指定黑碗放盘,接近,换另一只碗放盘,换物体,sim/lib/variants.json,s0-other@10-B
+libero_object_t6,A,o6-5,Butter into basket,approach,Pick up ketchup instead,黄油入篮,接近,改拿番茄酱,换物体,sim/lib/cases.json,o6-5@10-A
+libero_object_t6,B,o6-juice,Butter into basket,lift,Release butter and pick up orange juice,黄油入篮,抬起,放下黄油，改拿橙汁,换物体,sim/lib/variants.json,o6-juice@10-B
+libero_goal_t0,A,g0-top,Open middle drawer,fixture,Open top drawer instead,打开中层抽屉,接近,改开最上层,换落点或操作位置,sim/lib/changes.json,g0-top@10-A
+libero_goal_t0,B,g0-reverse,Open middle drawer,partial_drawer,Close the middle drawer,打开中层抽屉,部分拉开,把中层推回关闭,反向或复位,sim/lib/variants.json,g0-reverse@10-B
+libero_goal_t7,A,g7-bowl,Turn on stove,fixture,Keep stove off and put bowl on it,打开炉灶,接近,保持关火，碗放炉上,换操作或状态约束,sim/lib/changes.json,g7-bowl@10-A
+libero_goal_t7,B,g7-reverse,Turn on stove,partial_switch,Turn the switch back off,打开炉灶,开关已动,反向拨回关闭位置,反向或复位,sim/lib/variants.json,g7-reverse@10-B
+libero_object_t0,A,o0-6,Alphabet soup into basket,approach,Pick up butter instead,字母汤罐入篮,接近,改拿黄油,换物体,sim/lib/cases.json,o0-6@10-A
+libero_object_t0,B,o0-milk,Alphabet soup into basket,first_lift,Pick up milk instead,字母汤罐入篮,首次抬物,改拿牛奶,换物体,sim/lib/variants.json,o0-milk@10-B
+libero_goal_t8,A,g8-1,Bowl to plate,lift,Bowl to stove,把碗放上盘子,抬起,改放炉灶,换落点或操作位置,sim/lib/cases.json,g8-1@10-A
+libero_goal_t8,B,g8-carry,Bowl to plate,carry,Bowl to cabinet top,把碗放上盘子,搬运途中,改放抽屉柜顶,换落点或操作位置,sim/lib/variants.json,g8-carry@10-B
+libero_spatial_t4,A,s4-other,Bowl from drawer to plate,approach,Use the bowl on the cabinet,抽屉内黑碗放盘,接近,换柜顶的碗放盘,换物体,sim/lib/changes.json,s4-other@10-A
+libero_spatial_t4,B,s4-stove,Bowl from drawer to plate,lift,Bowl from drawer to stove,抽屉内黑碗放盘,抬起,抽屉中的碗改放炉灶,换落点或操作位置,sim/lib/variants.json,s4-stove@10-B
+libero_goal_t2,A,g2-bowl,Wine bottle to cabinet,approach,Black bowl to cabinet top,酒瓶放柜顶,接近,改放黑碗到柜顶,换物体,sim/lib/changes.json,g2-bowl@10-A
+libero_goal_t2,B,g2-plate,Wine bottle to cabinet,lift,Wine bottle to plate,酒瓶放柜顶,抬起,把酒瓶放到盘上,换落点或操作位置,sim/lib/variants.json,g2-plate@10-B
+libero_10_t0,A,l0-1,Soup and ketchup into basket,approach,Use cream cheese and butter,汤罐和番茄酱入篮,接近,两件都换成奶油奶酪和黄油,换物体,sim/lib/cases.json,l0-1@10-A
+libero_10_t0,B,l0-partial,Soup and ketchup into basket,one_done,Keep the first item and add milk,汤罐和番茄酱入篮,第一件入篮,保留已入篮的物体，下一件改牛奶,保留进度换后续目标,sim/lib/variants.json,l0-partial@10-B
+libero_10_t3,A,l3-top,"Bowl in bottom drawer, then close",lift,"Bowl to cabinet top, leave drawer open",碗放进底层并关上,抬起,改放柜顶，底层留开,换落点或操作位置,sim/lib/changes.json,l3-top@10-A
+libero_10_t3,B,l3-bottle,"Bowl in bottom drawer, then close",bowl_in,"Keep bowl and drawer in place, bottle to cabinet top",碗放进底层并关上,碗已入屉,保留碗和开屉状态，酒瓶放柜顶,保留进度换后续目标,sim/lib/variants.json,l3-bottle@10-B

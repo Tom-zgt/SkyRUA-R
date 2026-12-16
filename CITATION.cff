@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use SkyRUA-R or its LIBERO goal-change variants, please cite this project."
+type: software
+title: "SkyRUA-R: Planning and acting in parallel on LIBERO"
+authors:
+  - family-names: "Zheng"
+    given-names: "Guangting"
+    affiliation: "University of Science and Technology of China"
+date-released: 2026-12-16
+repository-code: "https://github.com/Tom-zgt/SkyRUA-R"
+url: "https://tom-zgt.github.io/SkyRUA-R/"

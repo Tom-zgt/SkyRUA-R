@@ -2,11 +2,17 @@
 
 [English](README.md) · **中文**
 
+**郑光庭** · 中国科学技术大学
+
 [**阅读单页博客与五组同步回放**](https://tom-zgt.github.io/SkyRUA-R/zh.html) · [实验方法](docs/experiment.zh-CN.md) · [逐局数据](results/paired.csv) · [环境准备](docs/setup.zh-CN.md)
 
 机械臂能不能在视觉语言模型写完抓取程序前，先往目标靠近？SkyRUA-R 让一个模型定位目标，另一个模型同时规划。执行器检查可达性，提前执行已完整生成的移动指令，并在用户改令时停止过期动作。整个过程无需训练。
 
 ![LIBERO 黄油入篮的同步回放，先保留等待再慢放动作](docs/img/butter.webp)
+
+## 评测数据构造
+
+**我们基于 LIBERO 子集构造了中途改令任务。** 从 10 个任务出发，每个任务设计 2 种变体。例如原本要把碗放盘子上，可以在碗刚抬起时改放炉灶，也可以在搬运途中改放柜顶。[20 种变体清单](results/goal_changes.csv)列出了触发时机、新目标和对应的配置文件。每种指令测 3 个初态，共 30 对原任务和 60 对改令任务。
 
 ## LIBERO 上的结果
 
@@ -57,3 +63,18 @@ node tests/check_table.cjs
 [方法图](docs/img/method.svg) · [博客文字版](docs/blog.zh-CN.md) · [消融数据](results/ablations.csv) · [回放目录](docs/replays/catalog.json)
 
 本项目借鉴 [Freefall](https://github.com/walidboulanouar/freefall) 的流式执行思路，在 [HexaShell](https://github.com/HexaFuture/HexaShell) 上实现仿真控制与计时，使用 [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) 任务。仿真资产、模型、第三方执行框架由使用者按各自许可另行获取。
+
+## 引用方式
+
+引用博客可以直接使用下方的 [BibTeX](docs/skyruar.bib)。引用代码可使用[仓库引用信息](CITATION.cff)。
+
+```bibtex
+@misc{zheng2026skyruar,
+  author = {Zheng, Guangting},
+  title  = {How Much Faster Can a Robot Arm Move with {SkyRUA-R}?},
+  year   = {2026},
+  month  = dec,
+  url    = {https://tom-zgt.github.io/SkyRUA-R/},
+  note   = {University of Science and Technology of China}
+}
+```

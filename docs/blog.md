@@ -2,6 +2,8 @@
 
 **English** · [中文](blog.zh-CN.md) · [Interactive article and replays](https://tom-zgt.github.io/SkyRUA-R/)
 
+**Guangting Zheng** · University of Science and Technology of China · December 16, 2026
+
 ## Introduction
 
 To put butter in a basket, the robot first has to reach the butter. In our baseline, the arm waits for a vision-language model to finish writing the entire program, right down to when it should release the gripper.
@@ -60,7 +62,7 @@ Does an earlier first action shorten the whole episode? How much do grouped comm
 
 **SkyRUA-R** keeps the same planner and control interface. It groups steps and starts the first independently executable move from the stream. On the first turn GPT-6.2-Sol-Plus locates the target in parallel, with a 128-token output limit. Both configurations disable preset task skills and SAM3. Neither requires training.
 
-### 3.2  Tasks and pairing
+### 3.2  Building the LIBERO goal-change variants
 
 **Table 1. LIBERO development set. Each task has three initial states and three instructions per state.**
 
@@ -68,7 +70,15 @@ Does an earlier first action shorten the whole episode? How much do grouped comm
 | ---: | --- | ---: | ---: | ---: | ---: |
 | 10 | 10, 11, 12 | 30 pairs | 30 pairs | 30 pairs | 90 pairs |
 
-The tasks span LIBERO-Spatial, LIBERO-Object, LIBERO-Goal, and LIBERO-10. Each of the 30 task states yields three pairs, or 180 individual episodes in all. A and B are task-specific interventions. In the bowl task, A redirects the bowl to the stove after lift-off. B redirects it to the cabinet top during transport.
+**We built 20 mid-task goal changes on a subset of LIBERO.** We selected 10 tasks across LIBERO-Spatial, LIBERO-Object, LIBERO-Goal, and LIBERO-10. For each original instruction (O), we defined two alternatives (A and B). Each specifies a physical trigger, a new instruction, and a success test.
+
+**One initial goal, three trials.** The robot starts by trying to put a bowl on a plate. The controller reveals the revised instruction only when the arm reaches the designated state.
+
+- **O · Original**　Place the bowl on the plate
+- **A · At lift-off**　Put it on the stove instead
+- **B · In transit**　Put it on the cabinet top instead
+
+We tested each instruction on three initial states. The 30 original cases and 60 changed-goal cases gave us 90 pairs, or 180 episodes across both methods. The variants also cover switching objects, reversing an action, and changing the next step while preserving earlier progress.
 
 **Pairing.** Both methods start with the same task, state, step budget, and trigger condition. A physical state change releases the new instruction. The clock and step count continue. Success requires triggering the change, satisfying the new goal, and respecting constraints on the previous goal. Missing the trigger, timing out, and finishing short of the goal all count as failures.
 
@@ -126,7 +136,9 @@ Note. Changes use unrounded times. The median of individual reductions differs f
 
 **Figure 2. Cumulative successes at different deadlines.**
 
-With a 30-second budget, SkyRUA-R completed 20 more tasks. By 60 seconds the baseline led by six. A failure can also end early, so time alone can mislead when choosing a policy.
+**Where did the 20 extra completions at 30 seconds come from?** On the 60 goal-change cases, successes went from 12 to 33 (+21). On the 30 original cases, they went from 17 to 16 (−1). Together that gives 29 → 49 successes out of 90. We count the first recorded success by the deadline, including any required goal change.
+
+By 60 seconds the baseline led by six. At the full budget it led by seven. Completing more tasks under a short deadline and responding sooner to a new instruction are separate measures. Section 4.4 reports the latter.
 
 ### 4.3  Ablations
 
@@ -238,3 +250,18 @@ Both sides start when the environment is ready. The first segment preserves mode
 Each row lists the baseline first and SkyRUA-R second. The time reduction is defined only for joint successes. Filters retain missed changes and failed attempts.
 
 **Implementation.** Freefall’s Skydive reproduction (2f7aa07) inspired the method. The controller builds on HexaShell (a7a4914). LIBERO runs with robosuite 1.4.0 and MuJoCo 3.2.3. All robot timings come from simulation logs.
+
+## Cite this article
+
+Guangting Zheng (2026). How much faster can a robot arm move with SkyRUA-R? University of Science and Technology of China.
+
+```bibtex
+@misc{zheng2026skyruar,
+  author = {Zheng, Guangting},
+  title  = {How Much Faster Can a Robot Arm Move with {SkyRUA-R}?},
+  year   = {2026},
+  month  = dec,
+  url    = {https://tom-zgt.github.io/SkyRUA-R/},
+  note   = {University of Science and Technology of China}
+}
+```

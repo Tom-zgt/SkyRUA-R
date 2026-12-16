@@ -6,6 +6,10 @@
 
 ## Protocol
 
+**A LIBERO subset with mid-task goal changes.** We selected 10 tasks and designed two changes per task. In one example, the robot starts moving a bowl toward a plate. At lift-off we redirect it to the stove, or during transport we redirect it to the cabinet top. The [20 variants](../results/goal_changes.csv) specify when the goal changes and what the robot must do next. Three initial states per instruction give 30 original pairs and 60 changed-goal pairs.
+
+**Where did the 20 extra completions at 30 seconds come from?** On the 60 goal-change cases, successes went from 12 to 33 (+21). On the 30 original cases, they went from 17 to 16 (−1). Together that gives 29 → 49 successes out of 90. We count the first recorded success by the deadline, including any required goal change.
+
 For each task we selected initial states 10, 11, and 12. Each state has the original instruction O and two task-specific changes A and B. A physical condition triggers each change. Success requires reaching the trigger, fulfilling the new instruction, and respecting constraints on the original goal. Time and step budgets continue across the change.
 
 | Method | Runner mode | Execution |

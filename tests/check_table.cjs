@@ -81,3 +81,31 @@ assert.equal(logs.filter(r=>!r.hidden).length,90)
 console.log('90 paired rows, five videos, media paths, time chart and filters passed')
 
 }
+
+async function checkCitations() {
+  const bib = fs.readFileSync(__dirname+'/../docs/skyruar.bib','utf8').trim()
+  assert(bib.includes('Zheng, Guangting'))
+  for (const locale of ['index','zh']) {
+    const text=fs.readFileSync(__dirname+'/../docs/'+locale+'.html','utf8')
+    const en = locale==='index'
+    assert(text.includes(en?'Guangting Zheng':'郑光庭'))
+    assert(text.includes(en?'University of Science and Technology of China':'中国科学技术大学'))
+    assert(text.indexOf('class="byline"') < text.indexOf('id="intro"'))
+    assert.equal(text.split('<code id="bibtex">')[1].split('</code>')[0],bib)
+    let click, copied, selected
+    const field={textContent:bib}, status={}
+    const button={addEventListener:(event, callback)=>{assert.equal(event,'click');click=callback}}
+    const nodes={bibtex:field,'copy-bib':button,'copy-status':status}
+    const document={getElementById:k=>nodes[k],createRange:()=>({selectNodeContents:v=>{selected=v}})}
+    const navigator={clipboard:{writeText:async content=>{copied=content}}}
+    const window={getSelection:()=>({removeAllRanges(){},addRange(){}})}
+    vm.runInNewContext(text.match(/<script id="copy-citation">([\s\S]+?)<\/script>/)[1],{document,navigator,window})
+    await click()
+    assert.equal(copied,bib)
+    assert(status.textContent)
+    navigator.clipboard=null
+    await click()
+    assert.equal(selected,field)
+  }
+}
+checkCitations().then(()=>console.log('Both bylines and BibTeX copy and selection paths passed')).catch(e=>{console.error(e);process.exitCode=1})
