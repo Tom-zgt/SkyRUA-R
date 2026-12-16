@@ -2,7 +2,7 @@
 
 **English** · [中文](README.zh-CN.md)
 
-**Guangting Zheng** · University of Science and Technology of China
+**Codex** · **Guangting Zheng** (University of Science and Technology of China)
 
 [**Read the interactive article and watch five replays**](https://tom-zgt.github.io/SkyRUA-R/) · [Setup](docs/setup.md) · [Experiment details](docs/experiment.md) · [90 paired trials](results/paired.en.csv)
 
@@ -69,12 +69,12 @@ node tests/check_table.cjs
 For the [article citation](docs/skyruar.bib), use the BibTeX below. The [repository citation](CITATION.cff) describes the software.
 
 ```bibtex
-@misc{zheng2026skyruar,
-  author = {Zheng, Guangting},
+@misc{codex2026skyruar,
+  author = {{Codex} and Zheng, Guangting},
   title  = {How Much Faster Can a Robot Arm Move with {SkyRUA-R}?},
   year   = {2026},
   month  = dec,
   url    = {https://tom-zgt.github.io/SkyRUA-R/},
-  note   = {University of Science and Technology of China}
+  note   = {Guangting Zheng is affiliated with the University of Science and Technology of China}
 }
 ```

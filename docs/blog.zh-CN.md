@@ -2,7 +2,7 @@
 
 [English](blog.md) · **中文** · [交互博客与回放](https://tom-zgt.github.io/SkyRUA-R/zh.html)
 
-**郑光庭** · 中国科学技术大学 · 2026 年 12 月 16 日
+**Codex** · **郑光庭**（中国科学技术大学） · 2026 年 12 月 16 日
 
 ## Intro
 
@@ -253,15 +253,15 @@ OpenAI 在《Meet Skydive》中报告，电脑操作（CUA）从看到新信息�
 
 ## 引用本文
 
-郑光庭（2026）。《SkyRUA-R 能让机械臂快多少？》，中国科学技术大学。
+Codex、郑光庭（2026）。《SkyRUA-R 能让机械臂快多少？》，中国科学技术大学。
 
 ```bibtex
-@misc{zheng2026skyruar,
-  author = {Zheng, Guangting},
+@misc{codex2026skyruar,
+  author = {{Codex} and Zheng, Guangting},
   title  = {How Much Faster Can a Robot Arm Move with {SkyRUA-R}?},
   year   = {2026},
   month  = dec,
   url    = {https://tom-zgt.github.io/SkyRUA-R/},
-  note   = {University of Science and Technology of China}
+  note   = {Guangting Zheng is affiliated with the University of Science and Technology of China}
 }
 ```

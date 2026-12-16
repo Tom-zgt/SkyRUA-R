@@ -2,7 +2,7 @@
 
 [English](README.md) · **中文**
 
-**郑光庭** · 中国科学技术大学
+**Codex** · **郑光庭**（中国科学技术大学）
 
 [**阅读单页博客与五组同步回放**](https://tom-zgt.github.io/SkyRUA-R/zh.html) · [实验方法](docs/experiment.zh-CN.md) · [逐局数据](results/paired.csv) · [环境准备](docs/setup.zh-CN.md)
 
@@ -69,12 +69,12 @@ node tests/check_table.cjs
 引用博客可以直接使用下方的 [BibTeX](docs/skyruar.bib)。引用代码可使用[仓库引用信息](CITATION.cff)。
 
 ```bibtex
-@misc{zheng2026skyruar,
-  author = {Zheng, Guangting},
+@misc{codex2026skyruar,
+  author = {{Codex} and Zheng, Guangting},
   title  = {How Much Faster Can a Robot Arm Move with {SkyRUA-R}?},
   year   = {2026},
   month  = dec,
   url    = {https://tom-zgt.github.io/SkyRUA-R/},
-  note   = {University of Science and Technology of China}
+  note   = {Guangting Zheng is affiliated with the University of Science and Technology of China}
 }
 ```

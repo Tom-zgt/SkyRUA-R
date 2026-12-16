@@ -3,6 +3,7 @@ message: "If you use SkyRUA-R or its LIBERO goal-change variants, please cite th
 type: software
 title: "SkyRUA-R: Planning and acting in parallel on LIBERO"
 authors:
+  - name: "Codex"
   - family-names: "Zheng"
     given-names: "Guangting"
     affiliation: "University of Science and Technology of China"

@@ -2,7 +2,7 @@
 
 **English** · [中文](blog.zh-CN.md) · [Interactive article and replays](https://tom-zgt.github.io/SkyRUA-R/)
 
-**Guangting Zheng** · University of Science and Technology of China · December 16, 2026
+**Codex** · **Guangting Zheng** (University of Science and Technology of China) · December 16, 2026
 
 ## Introduction
 
@@ -253,15 +253,15 @@ Each row lists the baseline first and SkyRUA-R second. The time reduction is def
 
 ## Cite this article
 
-Guangting Zheng (2026). How much faster can a robot arm move with SkyRUA-R? University of Science and Technology of China.
+Codex and Guangting Zheng (2026). How much faster can a robot arm move with SkyRUA-R? University of Science and Technology of China.
 
 ```bibtex
-@misc{zheng2026skyruar,
-  author = {Zheng, Guangting},
+@misc{codex2026skyruar,
+  author = {{Codex} and Zheng, Guangting},
   title  = {How Much Faster Can a Robot Arm Move with {SkyRUA-R}?},
   year   = {2026},
   month  = dec,
   url    = {https://tom-zgt.github.io/SkyRUA-R/},
-  note   = {University of Science and Technology of China}
+  note   = {Guangting Zheng is affiliated with the University of Science and Technology of China}
 }
 ```

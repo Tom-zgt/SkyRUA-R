@@ -84,11 +84,24 @@ console.log('90 paired rows, five videos, media paths, time chart and filters pa
 
 async function checkCitations() {
   const bib = fs.readFileSync(__dirname+'/../docs/skyruar.bib','utf8').trim()
-  assert(bib.includes('Zheng, Guangting'))
+  assert(bib.includes('author = {{Codex} and Zheng, Guangting}'))
+  const cff=fs.readFileSync(__dirname+'/../CITATION.cff','utf8')
+  assert(cff.includes('authors:\n  - name: "Codex"\n  - family-names: "Zheng"\n    given-names: "Guangting"'))
   for (const locale of ['index','zh']) {
     const text=fs.readFileSync(__dirname+'/../docs/'+locale+'.html','utf8')
     const en = locale==='index'
-    assert(text.includes(en?'Guangting Zheng':'郑光庭'))
+    const author=en?'Guangting Zheng':'郑光庭'
+    const expected=['Codex',author]
+    assert.deepStrictEqual([...text.matchAll(/class="who">([^<]+)</g)].map(m=>m[1]),expected)
+    for (const field of ['author','citation_author']) {
+      const tags=new RegExp('<meta name="'+field+'" content="([^"]+)">','g')
+      assert.deepStrictEqual([...text.matchAll(tags)].map(m=>m[1]),expected)
+    }
+    for (const file of ['README','docs/blog']) {
+      const md=fs.readFileSync(__dirname+'/../'+file+(en?'':'.zh-CN')+'.md','utf8')
+      assert(md.includes('**Codex** · **'+author+'**'))
+      assert(md.includes(bib))
+    }
     assert(text.includes(en?'University of Science and Technology of China':'中国科学技术大学'))
     assert(text.indexOf('class="byline"') < text.indexOf('id="intro"'))
     assert.equal(text.split('<code id="bibtex">')[1].split('</code>')[0],bib)
