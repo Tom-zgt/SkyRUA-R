@@ -58,3 +58,19 @@ class Results(unittest.TestCase):
         self.assertEqual(values['first_dispatch']['faster'], 90)
         self.assertEqual(values['corrected_dispatch']['n'], 56)
         self.assertEqual(values['task_bootstrap_95']['delta_pp'], [-17.78, -1.11])
+
+    def test_bilingual_tables(self):
+        raw = read_csv("results/paired.csv")
+        english = read_csv("results/paired.en.csv")
+        self.assertEqual(len(english), 90)
+        for a, b in zip(raw, english):
+            for key in a.keys() - {'title', 'goal'}:
+                self.assertEqual(a[key], b[key])
+            self.assertTrue(b['title'].isascii() and b['goal'].isascii())
+        self.assertEqual(summary(english), summary(raw))
+        chinese_clips = json.loads((ROOT / 'docs/replays/catalog.json').read_text())
+        english_clips = json.loads((ROOT / 'docs/replays/en/catalog.json').read_text())
+        self.assertEqual(len(english_clips), 5)
+        for a, b in zip(chinese_clips, english_clips):
+            for key in ["id", "seed", "task", "runs"]:
+                self.assertEqual(a[key], b[key])

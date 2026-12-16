@@ -1,44 +1,48 @@
-# LIBERO 配对实验与复算
+# Paired LIBERO experiments
 
-[博客](https://tom-zgt.github.io/RUA-R/) · [任务清单](../cases.csv) · [逐局数据](../results/paired.csv) · [汇总](../results/summary.json)
+**English** · [中文](experiment.zh-CN.md) · [Back to the project](../README.md)
 
-## 主实验
+[Article](https://tom-zgt.github.io/RUA-R/) · [Task manifest](../cases.csv) · [Trial records](../results/paired.en.csv) · [Summary](../results/summary.json)
 
-每个任务选初态 10、11、12。每个初态分别跑原任务 O、改变目标的 A 和 B。两种改令由各任务的物理状态触发，并在运行期间切换目标。评测要求触发改令、完成新目标并满足对原目标的限制。计时和步数沿用整局预算。
+## Protocol
 
-| 方法 | 运行模式 | 执行逻辑 |
+For each task we selected initial states 10, 11, and 12. Each state has the original instruction O and two task-specific changes A and B. A physical condition triggers each change. Success requires reaching the trigger, fulfilling the new instruction, and respecting constraints on the original goal. Time and step budgets continue across the change.
+
+| Method | Runner mode | Execution |
 | --- | --- | --- |
-| baseline | baseline | HexaShell 原始提示，等待完整动作程序 |
-| RUA-R | parallel | 首帧并行定位与规划，合并操作并流式执行 |
+| baseline | baseline | Original HexaShell prompt, wait for the entire program |
+| RUA-R | parallel | Locate and plan concurrently, group commands, stream the first complete move |
 
-主测记录中的模型标识为 GPT-6.3-Astra 与 GPT-6.2-Sol-Plus。两组使用同一主模型。快速模型只返回首帧像素，输出上限 128 token。90 局中有 78 局由快速定位提前移动。主测关闭预置任务技能和 SAM3。
+The logged model identifiers are GPT-6.3-Astra and GPT-6.2-Sol-Plus. Both methods use the same planner. The fast model returns a pixel in the first turn with an output limit of 128 tokens. In 78 of 90 episodes the controller moved early using that proposal. Both methods disable preset task skills and SAM3.
 
-主实验 baseline 使用历史完整回复记录。公开脚本通过流式传输等待完整回复，消融里的同期 baseline 也采用这一方式。服务端排队、网络、缓存和模型采样会影响结果。仿真在 CPU 上执行，等待模型时暂停物理。每局上限 180 秒、12 轮，控制步数上限依任务而定。全程未训练模型。
+The main comparison reuses baseline records with complete responses. The public baseline runner receives a stream and waits for completion, as did the concurrent baseline ablation. Queuing, sampling, network delays, and cache state can affect the comparison. The CPU simulator pauses physics during model waits. Each episode allows 180 seconds, 12 turns, and a task-specific step limit. No model was trained.
 
-## 计时和统计
+## Measurement and uncertainty
 
-- 前缀 base 和 new 在 CSV 中分别对应 baseline 和 RUA-R。首动计到首次下发控制，整局计到回合结束。截止时间成功数按首次通过判据的时刻统计。首动之后还包括等待模型与重新观察。
-- 含失败的平均和累计耗时使用实际时间。共同成功的 74 对逐对计算 100% × (1 − RUA-R 耗时 / baseline 耗时)，再取中位数。
-- 以任务为单位有放回重采样 2,000 次，保留同一任务的三个初态及 O、A、B，随机种子为 1216。成功率变化区间为 [−17.78, −1.11] 个百分点，共同成功的耗时降幅中位数区间为 [19.95%, 36.90%]。
-- 180 条轨迹均经独立回放。预定的原任务、改令、改令松爪后成功下限分别为 26/30、55/60、53/60，RUA-R 实测为 23/30、53/60、51/60。两种方法松爪静置 20 步后分别保持 81/90、74/90。额外检验不计入主实验时间。
-- 物理进展见[逐局检查](../results/direction.csv)。首个控制发生得早，仍可能走错方向。同步视频的 baseline 缺少逐步时刻，同一指令内部按耗时插值。统计使用实测时间戳。
+- CSV prefixes `base` and `new` represent baseline and RUA-R. The first action is the first issued control command. Total time includes shutdown. Deadline counts use the first success timestamp. Time after first action includes later model calls, control, and new observations.
+- Every episode contributes its actual elapsed time to the mean and total. Among 74 joint successes we compute 100% × (1 − RUA-R time / baseline time) per pair, then take the median.
+- With seed 1216, we resample tasks 2,000 times with replacement, keeping all three states and O, A, B together. The 95% interval is [−17.78, −1.11] percentage points for the change in success rate and [19.95%, 36.90%] for the median time reduction.
+- Independent replays cover 180 trajectories. Minimum success targets were 26/30 for original tasks, 55/60 for changes, and 53/60 after release on changed goals. RUA-R achieved 23/30, 53/60, and 51/60 respectively. After opening the gripper and settling for 20 more steps, the baseline retained 81/90 successes and RUA-R retained 74/90. These checks fall outside the main timer.
+- See [physical progress checks](../results/direction.csv). An earlier first command can still move the wrong way. Replay frames within baseline commands use interpolation where individual step times are missing. The timing tables use logged measurements.
 
-## 消融与单独验证
+The [English trial table](../results/paired.en.csv) and [Chinese trial table](../results/paired.csv) share the same IDs and measurements. For offline recomputation run `python3 report.py results/paired.en.csv`.
 
-[消融汇总](../results/ablations.csv)和[逐局记录](../results/pilot.csv)各配置复用同一组 6 个回合，三种指令各两局。每次重新请求模型。不同配置可能同时改变程序解析范围，分组解读见博客。
+## Ablations and other checks
 
-| 表 4 配置 | experiment |
+The [ablation summary](../results/ablations.csv) and [trial records](../results/pilot.csv) use six common cases, two per instruction group. Each setting makes fresh requests. Some configurations also change which read-only operations the parser accepts.
+
+| Table 4 configuration | Experiment ID |
 | --- | --- |
 | baseline | libero/v2_baseline |
-| 合并动作，等完整回复 | libero/p_synced |
-| 同一提示，流式执行 | libero/p_full |
-| 放宽只读解析 | libero/v2_full |
-| 快速模型单独控制 | libero/v2_full_fast |
-| 两份完整策略竞速 | libero/v2_full_race |
-| 并行定位与规划 | glide/pilot_full |
+| Grouped commands, wait | libero/p_synced |
+| Same prompt, streaming | libero/p_full |
+| Bounded read-only loops | libero/v2_full |
+| Fast model alone | libero/v2_full_fast |
+| Race two complete plans | libero/v2_full_race |
+| Parallel localization and planning | glide/pilot_full |
 
-另列[持续推进物理](../results/continuous.csv)与[留出初态复验](../results/heldout.csv)。后者在查看主测失败案例后固定分类规则，留出初态 20，任务本身已见。分类缓存与计入分类耗时的估算分开报告。两项实验都不计入主表。
+We report [continuous physics](../results/continuous.csv) and [held-out initial states](../results/heldout.csv) separately. The classification rule was fixed after inspecting development failures. State 20 was held out on previously seen tasks. We distinguish cached routing from an estimate that includes classification time. Neither experiment enters the main results.
 
-## 资料来源
+## References
 
-[OpenAI《Meet Skydive》](https://openai.com/index/meet-skydive/) 区分了新画面到点击的响应延迟和 OSWorld 2.1 整局用时。博客借此解释可重叠的工作，本项目没有评测 CUA。方法参考 [Freefall](https://github.com/walidboulanouar/freefall) 的流式命令执行，控制接口依赖 [HexaShell](https://github.com/HexaFuture/HexaShell/tree/a7a4914a99232dc06747298144422e67bf8301e1)。
+[OpenAI’s Meet Skydive](https://openai.com/index/meet-skydive/) distinguishes screen-to-click latency from OSWorld 2.1 task time. We use that distinction to analyze overlap. We did not benchmark computer use. [Freefall](https://github.com/walidboulanouar/freefall) inspired the streaming approach. The runner depends on [HexaShell at a7a4914](https://github.com/HexaFuture/HexaShell/tree/a7a4914a99232dc06747298144422e67bf8301e1).

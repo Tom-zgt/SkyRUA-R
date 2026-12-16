@@ -1,29 +1,31 @@
-# RUA-R · 让机械臂边规划边行动
+# RUA-R · Planning and acting in parallel
 
-[**阅读单页博客与五组同步回放**](https://tom-zgt.github.io/RUA-R/) · [实验方法](docs/experiment.md) · [逐局数据](results/paired.csv) · [环境准备](docs/setup.md)
+**English** · [中文](README.zh-CN.md)
 
-机械臂能不能在视觉语言模型写完抓取程序前，先往目标靠近？RUA-R 让一个模型定位目标，另一个模型同时规划。执行器检查可达性，提前执行已完整生成的移动指令，并在用户改令时停止过期动作。整个过程无需训练。
+[**Read the interactive article and watch five replays**](https://tom-zgt.github.io/RUA-R/) · [Setup](docs/setup.md) · [Experiment details](docs/experiment.md) · [90 paired trials](results/paired.en.csv)
 
-![LIBERO 黄油入篮的同步回放，先保留等待再慢放动作](docs/img/butter.webp)
+Can a robot start reaching before a vision-language model finishes writing the grasp program? RUA-R asks a fast model to locate the target while the main model plans the task. A single controller checks reachability, executes complete moves from the stream, and stops obsolete actions when the goal changes. No training is required.
 
-## LIBERO 上的结果
+![Two LIBERO arms start from the same state. The first segment includes the waits. The second shows the motion step by step.](docs/img/butter-en.webp)
 
-10 个任务 × 3 个初态 × 3 种指令，共 90 对回合。每对使用相同初态和预算。速度与成功率需要一起看。
+## Results on LIBERO
 
-| 指标 | baseline | RUA-R |
+We tested 10 tasks, three initial states per task, and three instructions per state. Each of the 90 pairs starts from the same state with the same budget.
+
+| Metric | baseline | RUA-R |
 | --- | ---: | ---: |
-| 平均首动 | 15.13 秒 | 4.19 秒 |
-| 平均整局，包含失败 | 37.77 秒 | 30.13 秒 |
-| 累计耗时 | 3,399.74 秒 | 2,711.73 秒 |
-| 30 秒内成功 | 29/90 | 49/90 |
-| 60 秒内成功 | 77/90 | 71/90 |
-| 最终成功 | 83/90 | 76/90 |
+| Mean time to first action | 15.13 s | 4.19 s |
+| Mean episode time, including failures | 37.77 s | 30.13 s |
+| Total elapsed time | 3,399.74 s | 2,711.73 s |
+| Completed by 30 s | 29/90 | 49/90 |
+| Completed by 60 s | 77/90 | 71/90 |
+| Final successes | 83/90 | 76/90 |
 
-**平均整局耗时缩短 20.24%，最终成功率下降 7.78 个百分点。** 74 对共同成功回合中，64 对更快，逐对耗时降幅中位数为 31.5%。主实验复用了 baseline 历史记录，模型服务负载可能影响时延。这是开发集配对结果，未覆盖完整 LIBERO 基准。
+**Mean episode time fell 20.24%. Final success fell 7.78 percentage points.** Of the 74 pairs in which both methods succeeded, RUA-R finished sooner in 64. The median paired reduction was 31.5%. We reused historical baseline runs, so service load may affect timing. The results cover a development subset of LIBERO.
 
-## 运行一个回合
+## Run one episode
 
-先按[环境准备](docs/setup.md)安装 LIBERO 与 HexaShell。运行时提供同一个兼容 Chat Completions 的视觉模型端点。主模型需要支持图像、工具调用与流式工具参数。定位模型需要支持图像。将下面三个值替换为你的服务地址和模型名，通过环境变量 OPENAI_API_KEY 提供密钥。
+[Set up LIBERO and HexaShell](docs/setup.md) first. Use a Chat Completions endpoint with two vision-capable models. The planner must support tool calls and streaming tool arguments. Set OPENAI_API_KEY in the environment if the service requires it. Replace the example URL and model names with your own.
 
 ```bash
 export OPENAI_BASE_URL="https://your-endpoint.example/v1"
@@ -32,7 +34,7 @@ export FAST_MODEL="your-grounding-model"
 python run.py --mode parallel
 ```
 
-默认任务为黄油入篮。以下命令分别运行相同初态的 baseline、单模型流式执行和搬碗途中改放柜顶的 RUA-R。
+The default task is to put the butter in the basket. The next commands run the baseline, a single streaming model, and a trial where the goal changes while the robot is carrying a bowl.
 
 ```bash
 python run.py --mode baseline
@@ -40,11 +42,11 @@ python run.py --mode full
 python run.py --mode parallel --case g8-carry@10-B
 ```
 
-用 `python run.py --list` 查看全部 90 个回合。每次运行在 `runs/` 下新建目录，记录计时、动作和结果。使用 `--strict` 核验初态。请在隔离仿真环境运行，避免公开原始请求或凭据。
+Run `python run.py --list` to see the 90 cases. Each run creates a directory under `runs/` for timings, actions, and results. Pass `--strict` to verify the initial state. Use an isolated simulator and keep raw requests and credentials private.
 
-## 离线复算
+## Check results offline
 
-复算配对表和运行 Python 测试不需要 API、仿真器或 GPU。页面测试另需 Node.js。
+The report and Python tests need no API, simulator, or GPU. The page tests also need Node.js.
 
 ```bash
 python3 report.py
@@ -52,6 +54,6 @@ python3 -m unittest discover -s tests
 node tests/check_table.cjs
 ```
 
-[方法图](docs/img/method.svg) · [博客文字版](docs/blog.md) · [消融数据](results/ablations.csv) · [回放目录](docs/replays/catalog.json)
+[Method diagram](docs/img/method-en.svg) · [Article in Markdown](docs/blog.md) · [Ablations](results/ablations.csv) · [Replay details](docs/replays/en/catalog.json)
 
-本项目借鉴 [Freefall](https://github.com/walidboulanouar/freefall) 的流式执行思路，在 [HexaShell](https://github.com/HexaFuture/HexaShell) 上实现仿真控制与计时，使用 [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) 任务。仿真资产、模型、第三方执行框架由使用者按各自许可另行获取。
+[Freefall](https://github.com/walidboulanouar/freefall) inspired the streaming approach. RUA-R builds on [HexaShell](https://github.com/HexaFuture/HexaShell) and uses tasks from [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO). Obtain third-party software, simulation assets, and model access separately under their respective terms.

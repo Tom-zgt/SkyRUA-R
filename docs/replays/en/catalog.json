@@ -1,0 +1,177 @@
+[
+  {
+    "id": "butter",
+    "title": "Put the butter in the basket",
+    "benchmark": "LIBERO",
+    "task": "libero_object_t6",
+    "seed": 10,
+    "modes": [
+      "wide",
+      "portrait"
+    ],
+    "detail": 17.6,
+    "summary": "RUA-R finished 4.47 seconds sooner. The arm took 16 steps after localization and another 24 using the first complete move in the stream.",
+    "runs": [
+      {
+        "system": "baseline",
+        "elapsed_s": 15.751333606953267,
+        "first_action_s": 14.49281838996103,
+        "first_success_s": 15.357783133978955,
+        "trigger_s": null,
+        "first_updated_dispatch_s": null,
+        "response_s": null,
+        "control_steps": 144
+      },
+      {
+        "system": "RUA-R",
+        "elapsed_s": 11.030961856013164,
+        "first_action_s": 3.8203907510032877,
+        "first_success_s": 10.888146229030099,
+        "trigger_s": null,
+        "first_updated_dispatch_s": null,
+        "response_s": null,
+        "control_steps": 165
+      }
+    ]
+  },
+  {
+    "id": "bowl-cabinet",
+    "title": "Redirect the bowl to the cabinet top",
+    "benchmark": "LIBERO",
+    "task": "g8-carry",
+    "seed": 10,
+    "modes": [
+      "wide",
+      "portrait"
+    ],
+    "detail": 40.233333333333334,
+    "summary": "RUA-R finished 11.49 seconds sooner, although it took 1.58 seconds longer to act on the revised goal.",
+    "runs": [
+      {
+        "system": "baseline",
+        "elapsed_s": 38.38172583898995,
+        "first_action_s": 10.875240095017944,
+        "first_success_s": 38.37595894903643,
+        "trigger_s": 18.0117779270513,
+        "first_updated_dispatch_s": 24.193046817032155,
+        "response_s": 6.181268889980856,
+        "control_steps": 204
+      },
+      {
+        "system": "RUA-R",
+        "elapsed_s": 26.887566393008456,
+        "first_action_s": 3.9822626459645107,
+        "first_success_s": 26.88104878598824,
+        "trigger_s": 11.128705816983711,
+        "first_updated_dispatch_s": 18.88808597298339,
+        "response_s": 7.759380155999679,
+        "control_steps": 167
+      }
+    ]
+  },
+  {
+    "id": "stove-failure",
+    "title": "Turn on the stove",
+    "benchmark": "LIBERO",
+    "task": "libero_goal_t7",
+    "seed": 10,
+    "modes": [
+      "wide",
+      "portrait"
+    ],
+    "detail": 56.03333333333333,
+    "summary": "RUA-R moved at 2.93 seconds but used all 300 steps without success. The baseline finished at 22.53 seconds.",
+    "runs": [
+      {
+        "system": "baseline",
+        "elapsed_s": 23.029564693046268,
+        "first_action_s": 13.807757923030294,
+        "first_success_s": 22.5273507500533,
+        "trigger_s": null,
+        "first_updated_dispatch_s": null,
+        "response_s": null,
+        "control_steps": 90
+      },
+      {
+        "system": "RUA-R",
+        "elapsed_s": 54.17482855002163,
+        "first_action_s": 2.931468876020517,
+        "first_success_s": null,
+        "trigger_s": null,
+        "first_updated_dispatch_s": null,
+        "response_s": null,
+        "control_steps": 300
+      }
+    ]
+  },
+  {
+    "id": "drawer",
+    "title": "Open the middle drawer",
+    "benchmark": "LIBERO",
+    "task": "libero_goal_t0",
+    "seed": 10,
+    "modes": [
+      "wide",
+      "portrait"
+    ],
+    "detail": 20.833333333333332,
+    "summary": "RUA-R reached the goal 9.05 seconds sooner. The fast model enabled an initial 16-step approach.",
+    "runs": [
+      {
+        "system": "baseline",
+        "elapsed_s": 18.984290350985248,
+        "first_action_s": 17.881239484995604,
+        "first_success_s": 18.70938258402748,
+        "trigger_s": null,
+        "first_updated_dispatch_s": null,
+        "response_s": null,
+        "control_steps": 124
+      },
+      {
+        "system": "RUA-R",
+        "elapsed_s": 9.815518916002475,
+        "first_action_s": 3.259572973998729,
+        "first_success_s": 9.659373412025161,
+        "trigger_s": null,
+        "first_updated_dispatch_s": null,
+        "response_s": null,
+        "control_steps": 137
+      }
+    ]
+  },
+  {
+    "id": "bowl-stove",
+    "title": "Redirect the bowl to the stove",
+    "benchmark": "LIBERO",
+    "task": "g8-1",
+    "seed": 10,
+    "modes": [
+      "wide",
+      "portrait"
+    ],
+    "detail": 38.766666666666666,
+    "summary": "RUA-R finished 16.70 seconds sooner. Its first action after the goal change took an extra 1.42 seconds.",
+    "runs": [
+      {
+        "system": "baseline",
+        "elapsed_s": 36.92218379501719,
+        "first_action_s": 12.822736650006846,
+        "first_success_s": 36.91526642401004,
+        "trigger_s": 13.246407128986903,
+        "first_updated_dispatch_s": 20.711598174995743,
+        "response_s": 7.46519104600884,
+        "control_steps": 123
+      },
+      {
+        "system": "RUA-R",
+        "elapsed_s": 20.222571139980573,
+        "first_action_s": 3.4711811870220117,
+        "first_success_s": 20.216436156013515,
+        "trigger_s": 10.78804667800432,
+        "first_updated_dispatch_s": 19.673427625966724,
+        "response_s": 8.885380947962403,
+        "control_steps": 147
+      }
+    ]
+  }
+]

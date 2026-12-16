@@ -1,238 +1,240 @@
-# RUA-R 能让机械臂快多少？
+# How much faster can a robot arm move with RUA-R?
 
-## Intro
+**English** · [中文](blog.zh-CN.md) · [Interactive article and replays](https://tom-zgt.github.io/RUA-R/)
 
-把黄油放进篮子，第一步是让机械臂靠近黄油。但在我们使用的机器人智能体（RUA）里，控制器会等视觉语言模型写完整段程序。即使第一行已经写明往哪走，机械臂也要等模型写完最后一行怎么松手。
+## Introduction
 
-Freefall 对 Skydive 的复现给了我们一个思路。在电脑操作中，模型还在生成后续命令时，执行器就可以先执行已经写完整的命令。搬到机器人上，难点在于机械臂一动，腕部相机的视角也跟着变，抓错物体还要花时间补救。
+To put butter in a basket, the robot first has to reach the butter. In our baseline, the arm waits for a vision-language model to finish writing the entire program, right down to when it should release the gripper.
 
-**如果让机械臂在模型规划时就开始接近目标，能否在基本保住成功率的前提下，更早完成任务？**
+Freefall, an open-source implementation inspired by Skydive, gave us a way to start sooner. A computer agent can execute a complete command while the model writes the next one. On a robot, moving the wrist changes the view. A wrong turn can make the rest of the plan harder to execute.
 
-**在 LIBERO 的 90 对实验中，机械臂每一局都更早启动，整局平均节省 7.64 秒。** 30 秒内多完成 20 局，但放宽到完整预算后少完成 7 局。提前移动带来的收益，取决于任务允许等多久，以及走错之后要付出多少代价。
+**Can a robot start reaching while the model is still planning, finish sooner, and keep its success rate?**
 
-## 方法
+Across **90 paired LIBERO trials**, RUA-R moved first in every pair and saved **7.64 seconds per episode** on average. At 30 seconds it had completed 20 more tasks. By the end of the full budget it had completed seven fewer. The choice depends on the deadline and the cost of a failed attempt.
 
-![RUA-R 方法图。首帧同时送入快模型和主模型，控制器按顺序执行。下图是 LIBERO 黄油入篮单次实测](img/method.svg)
+## Method
 
-### 一轮任务怎么执行
+![RUA-R method diagram and a timed LIBERO episode](img/method-en.svg)
 
-以“把黄油放进篮子”为例。首帧到达时，控制器同时发出两个请求。快模型只回答“黄油在哪里”，主模型从一开始就规划“怎样把黄油放进篮子”。两个模型都能给出建议，只有控制器能让机械臂动起来。
+### One episode, step by step
 
-快模型返回像素坐标 (130, 259)。控制器检查后，在第 **3.82 秒**下发第一个动作，机械臂朝黄油靠近 16 步。第 **7.44 秒**，主模型写完第一条移动指令。趁它还在生成抓取程序，机械臂又走了 24 步，到达黄油上方。
+Take the instruction “Put the butter in the basket.” The controller sends two requests at once. The fast model locates the butter. The main model plans the whole task from the start. Only the controller can move the arm.
 
-**10.13 秒**，控制器收齐程序，此时机械臂已经走了 40 步。核对已执行的指令后，机械臂从当前位置继续下探、夹取、提起和放置。**10.89 秒**，环境判定黄油入篮。
+The fast model returns pixel (130, 259). After checking the target, the controller issues the first command at **3.82 s**. The arm takes 16 steps toward the butter. At **7.44 s**, the first complete move arrives from the main model. The arm takes 24 more steps and lines up over the butter as the model continues writing.
 
-注意图中“机械臂”一行的空白。机械臂比整段回复到齐早了 6.31 秒启动，但前两段移动在仿真里合计只用了约 0.2 秒，其余时间仍在等待。要缩短整局用时，还得减少模型往返。
+**At 10.13 s** the full response arrives. The arm has already taken 40 steps. The controller checks which commands ran, then continues from the current pose to descend, grasp, lift, and place the butter. The simulator registers success at **10.89 s**.
 
-### 逐项改进
+Look at the gaps in the arm’s timeline. Motion started 6.31 seconds before the complete response arrived. The two early moves took only about 0.2 seconds of simulation time to execute. The arm spent most of that interval waiting. Reducing round trips matters too.
 
-我们在 HexaShell 上改了五处，没有训练模型。前两处减少等待，第三处让生成和执行重叠，后两处处理提前移动和中途改令带来的状态变化。
+### Five changes to the control loop
 
-**01　让定位和规划同时开始**
+We made five changes to HexaShell without training a model. The first two cut waiting time. The third overlaps generation and execution. The last two handle changes to the camera view and the goal.
 
-用一张图定位黄油，比写完抓放程序需要的输出少得多。快模型只在首轮返回一个像素坐标，没把握就返回空列表。控制器用深度把像素换成空间位置，检查夹爪是否空着、上方空间是否充足、目标是否可达。通过后最多靠近 8 厘米。若主模型先给出可执行动作，迟到的定位就作废。LIBERO 的 90 局里，有 78 局用上了这一步。
+**01  Locate the target while planning the task**
 
-**02　把测量、动作和检查放进一次回复**
+The fast model reads one image on the first turn. It returns a pixel or an empty list if uncertain. The controller uses depth to recover a 3D target, checks that the gripper is empty, and verifies overhead clearance and reachability. It can then move up to 8 cm closer. A proposal arriving after the main model has issued a move expires. The arm used this shortcut in 78 of 90 episodes.
 
-如果模型先测黄油的位置，拿到坐标后再决定怎么移动，就要等两轮回复。我们让它一次写出“测位置、移动到上方、检查是否到位”的程序，让控制器在仿真里逐句执行。LIBERO 主测 90 局里，完整规划从 464 轮降到 287 轮，另有 90 次快速定位。
+**02  Measure, move, and check in one request**
 
-**03　从流式回复中取出第一条完整动作**
+A model that first asks where the butter is and then decides how to reach it needs two round trips. We ask for a program that measures the position, moves above it, and checks the result locally. Across 90 episodes, main-model requests fell from 464 to 287, with another 90 requests for localization.
 
-API 会把工具参数分段发回。控制器把片段拼起来，等到一条可以独立运行的绝对坐标移动指令完整出现，再检查它所需的测量和计算。检查通过就执行这一段。后面的内容仍在生成时，控制器不会猜测抓取或松手动作。图中从 7.44 秒到 10.13 秒，就是这条移动指令可以提前执行的窗口。
+**03  Execute the first complete move in the stream**
 
-**04　用原图算位置，从当前位置续接**
+The API streams fragments of tool arguments. The controller assembles them until it has a complete, independent move to an absolute position. It validates the measurements and calculations the move depends on. Grasp and release commands wait for the full program. In Figure 1 the first move was available from 7.44 s, while the program finished at 10.13 s.
 
-手腕动过之后，同一个像素在新画面里可能已经指向别处。主模型仍在使用首帧时，控制器保留拍摄那一刻的相机位姿来换算坐标。收到完整程序后，再核对开头是否和已执行的指令一致。一致就跳过已走过的部分，不一致就放弃余下程序。这项检查能防止重复移动，仍不能保证两个模型认准了同一个物体。
+**04  Measure in the original view and resume from the current pose**
 
-**05　改令时让旧计划立即失效**
+After the wrist moves, the same pixel may point to something else. The controller retains the camera pose at capture time. Once the complete program arrives, it checks that the opening commands match what ran. A match lets it skip those commands. A mismatch invalidates the remainder. The check prevents duplicate movements, although the models can still disagree about the object.
 
-假设碗已经夹起来，用户把落点从盘子改成柜顶。控制器在每个仿真步检查指令版本，版本变化就停下旧动作，丢弃迟到的旧回复。当前请求无法中途接收新画面，控制器会把最新画面、夹爪状态和新指令交给主模型重新规划。这样可以阻止旧动作继续执行，第一条新动作仍需等待模型响应。
+**05  Stop obsolete commands when the goal changes**
 
-## 实验设置
+Suppose the user redirects a bowl from the plate to the cabinet top. The controller checks the instruction version at each control step, halts the old action, and drops late responses for the previous goal. A request in flight cannot accept a fresh image. The controller sends the current view, gripper state, and new instruction to the planner. The first new action still has to wait for that response.
 
-### 3.1　研究问题与对照组
+## Experimental setup
 
-我们关心三个问题。更早启动能否让机械臂更快完成任务？合并动作、流式执行和并行定位各有多少贡献？用户在移动中改变目标时，机器人能否更快响应？
+### 3.1  Questions and comparison
 
-**baseline** 使用 HexaShell，由 GPT-6.3-Astra 根据桌面与腕部两张 512 × 512 图像生成动作程序，收到完整工具调用后执行。
+Does an earlier first action shorten the whole episode? How much do grouped commands, streaming, and parallel localization contribute? Can the arm respond sooner when the user changes the goal mid-motion?
 
-**RUA-R** 沿用同一主模型和执行接口，合并多步操作，流式读取首条可独立执行的移动指令。首轮并行调用 GPT-6.2-Sol-Plus 定位，最多输出 128 个 token。两组都关闭预置任务技能和 SAM3，全程没有训练。
+**baseline** uses HexaShell. GPT-6.3-Astra reads two 512 × 512 views, one external and one from the wrist. The controller waits for a complete tool call before acting.
 
-### 3.2　任务与配对协议
+**RUA-R** keeps the same planner and control interface. It groups steps and starts the first independently executable move from the stream. On the first turn GPT-6.2-Sol-Plus locates the target in parallel, with a 128-token output limit. Both configurations disable preset task skills and SAM3. Neither requires training.
 
-**表 1　LIBERO 开发集。每个任务选 3 个初态，每个初态各跑 3 条指令**
+### 3.2  Tasks and pairing
 
-| 任务数 | 初态编号 | 原任务 O | 改令 A | 改令 B | 合计 |
+**Table 1. LIBERO development set. Each task has three initial states and three instructions per state.**
+
+| Tasks | State IDs | Original O | Change A | Change B | Total |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 10 | 10、11、12 | 30 对 | 30 对 | 30 对 | 90 对 |
+| 10 | 10, 11, 12 | 30 pairs | 30 pairs | 30 pairs | 90 pairs |
 
-实验覆盖 LIBERO 的 Spatial、Object、Goal 和 10 四个任务套件，共 30 个任务初态、180 个回合。A 和 B 是针对同一任务设计的两种改令。例如把碗放盘子的任务，A 要求抬起后改放炉灶，B 要求搬运途中改放柜顶。
+The tasks span LIBERO-Spatial, LIBERO-Object, LIBERO-Goal, and LIBERO-10. Each of the 30 task states yields three pairs, or 180 individual episodes in all. A and B are task-specific interventions. In the bowl task, A redirects the bowl to the stove after lift-off. B redirects it to the cabinet top during transport.
 
-**配对方法。** 每对使用相同任务、初态、步数预算和触发条件。仿真状态达到指定条件后才发出改令，计时和步数不重置。改令任务需触发改令、完成新目标并满足对原目标的约束。未触发、超时和未达标均计失败。
+**Pairing.** Both methods start with the same task, state, step budget, and trigger condition. A physical state change releases the new instruction. The clock and step count continue. Success requires triggering the change, satisfying the new goal, and respecting constraints on the previous goal. Missing the trigger, timing out, and finishing short of the goal all count as failures.
 
-**时间预算。** 每局最多 12 轮、180 秒，按任务允许 220–520 个控制步，主模型每轮最多生成 4,096 个 token。环境就绪后开始计时，包含排队、传输、推理、控制与结束处理。仿真在 CPU 上运行，等待模型时暂停物理。持续推进的 20 Hz 实验单列。
+**Budget.** Each episode allows 12 turns, 180 seconds, and 220–520 control steps depending on the task. The main model can emit up to 4,096 tokens per turn. Timing starts when the environment is ready and includes queuing, transfer, inference, control, and shutdown. CPU simulation pauses physics during model waits. We report a separate test with continuous 20 Hz physics.
 
-### 3.3　评价指标与统计方法
+### 3.3  Metrics and uncertainty
 
-**完成质量。** 成功率以 90 局为分母。SR@t 统计在 t 秒内首次达到成功条件的回合占比。平均总耗时和累计耗时使用每局实际用时，保留失败回合。
+**Completion.** Success rate uses all 90 episodes per method. SR@t counts episodes that first met the success condition no later than t seconds. Mean and cumulative time include the actual time spent on failures.
 
-**完成速度。** 在双方都成功的回合中，分别计算每一对的耗时降幅，再报告中位数。我们关注能否将这一降幅提高到 25%，同时将成功率损失控制在 3 个百分点以内。
+**Speed.** For each pair in which both methods succeeded, we calculate the reduction below and report its median. Our targets were a median reduction of at least 25% and a success-rate loss of at most three percentage points.
 
-**配对耗时降幅 = 100% × (1 − RUA-R 总耗时 / baseline 总耗时)**
+**Paired time reduction = 100% × (1 − RUA-R time / baseline time)**
 
-**响应速度。** 首动时间从环境就绪计到首次下发控制。改令响应从触发改令计到首次下发新控制。两者都不保证动作正确。
+**Responsiveness.** First action measures time from environment readiness to the first control command. Response to a goal change measures time from the trigger to the first new command. Either action can still be wrong.
 
-**不确定性。** 按任务有放回重采样 2,000 次。每次抽取 10 个任务，保留各自的初态和三种指令，报告第 2.5 和 97.5 百分位数。
+**Uncertainty.** We bootstrap tasks 2,000 times. Each draw samples 10 tasks with replacement and retains all their states and instructions. We report the 2.5th and 97.5th percentiles.
 
-注　主实验复用 baseline 历史记录，同期重跑只覆盖消融子集。两组共 180 条轨迹都经回放核验。重采样区间无法消除 API 负载与运行时段差异，结果只适用于这批开发任务。
+Note. The main comparison uses historical baseline runs. Only the ablation subset has concurrent reruns. Independent replay checks covered all 180 trajectories. Resampling cannot remove differences in API load or run times. These results cover this development set.
 
-## 实验结果
+## Results
 
-### 4.1　主实验
+### 4.1  Main comparison
 
-**整局平均耗时缩短 20.24%，最终成功率下降 7.78 个百分点。** 双方都成功的 74 对中，64 对由 RUA-R 更早结束，配对耗时降幅中位数为 31.5%。速度达到了目标，成功率损失超出了 3 个百分点的容许范围。
+**Mean episode time fell 20.24%, while success fell 7.78 percentage points.** RUA-R finished sooner in 64 of the 74 pairs in which both methods succeeded. The median time reduction of 31.5% met the speed target. The loss in success exceeded the three-point tolerance.
 
-**表 2　LIBERO 配对主结果。前五行包含全部 90 对，后三行仅计共同成功回合**
+**Table 2. Paired LIBERO results. The first five rows cover all 90 pairs. The last three cover the 74 joint successes.**
 
-| 指标 | baseline | RUA-R | 变化 |
+| Metric | baseline | RUA-R | Change |
 | --- | ---: | ---: | ---: |
-| 成功数 | 83 / 90 | 76 / 90 | −7 局 |
-| 成功率 | 92.22% | 84.44% | −7.78 个百分点 |
-| 平均首动 | 15.13 秒 | 4.19 秒 | −10.95 秒 |
-| **平均总耗时** | **37.77 秒** | **30.13 秒** | **−7.64 秒（−20.24%）** |
-| **累计总耗时** | **3,399.74 秒** | **2,711.73 秒** | **−688.01 秒** |
-| 共同成功平均耗时 | 36.57 秒 | 27.71 秒 | −8.87 秒（−24.24%） |
-| 共同成功累计耗时 | 2,706.39 秒 | 2,050.26 秒 | −656.13 秒 |
-| 配对耗时降幅中位数 | — | — | 31.5% |
+| Successes | 83 / 90 | 76 / 90 | −7 |
+| Success rate | 92.22% | 84.44% | −7.78 pp |
+| Mean time to first action | 15.13 s | 4.19 s | −10.95 s |
+| **Mean episode time** | **37.77 s** | **30.13 s** | **−7.64 s (−20.24%)** |
+| **Cumulative time** | **3,399.74 s** | **2,711.73 s** | **−688.01 s** |
+| Mean time, joint successes | 36.57 s | 27.71 s | −8.87 s (−24.24%) |
+| Total time, joint successes | 2,706.39 s | 2,050.26 s | −656.13 s |
+| Median paired time reduction | — | — | 31.5% |
 
-注　累计总耗时为逐局实际用时之和，差值按未舍入数据计算。共同成功的降幅中位数按每对单独计算，不能直接用两列平均时间相除得到。
+Note. Changes use unrounded times. The median of individual reductions differs from the reduction in mean time. “pp” means percentage points.
 
-**结果有多稳定？** 配对耗时降幅中位数的 95% 重采样区间为 [19.95%, 36.90%]，成功率变化为 [−17.78, −1.11] 个百分点。其余 16 对中，9 对仅 baseline 成功，2 对仅 RUA-R 成功，5 对均失败。
+**How stable is the result?** The 95% bootstrap interval for the median reduction was [19.95%, 36.90%]. For the success-rate change it was [−17.78, −1.11] percentage points. Of the other 16 pairs, only the baseline succeeded in nine, only RUA-R succeeded in two, and both failed in five.
 
-**排除消融中用过的 6 对。** 剩余 84 对成功数为 77 → 70。68 对共同成功，耗时降幅中位数仍为 31.5%。
+**Excluding the six ablation cases** leaves 84 pairs. The baseline succeeded in 77 and RUA-R in 70. The median reduction stayed at 31.5% across 68 joint successes.
 
-### 4.2　时间预算与任务完成率
+### 4.2  Deadlines and task completion
 
-**表 3　全部 90 对回合的成功率与时间代价**
+**Table 3. Success by deadline and actual time spent across all 90 pairs.**
 
-| 指标 | baseline | RUA-R | 变化 |
+| Metric | baseline | RUA-R | Change |
 | --- | ---: | ---: | ---: |
-| SR@30 s | 29/90（32.2%） | 49/90（54.4%） | +20 局 |
-| SR@60 s | 77/90（85.6%） | 71/90（78.9%） | −6 局 |
-| 最终 SR | 83/90（92.2%） | 76/90（84.4%） | −7 局 |
-| 实际平均总耗时 | 37.77 秒 | 30.13 秒 | −7.64 秒 |
+| SR@30 s | 29/90 (32.2%) | 49/90 (54.4%) | +20 |
+| SR@60 s | 77/90 (85.6%) | 71/90 (78.9%) | −6 |
+| Final success rate | 83/90 (92.2%) | 76/90 (84.4%) | −7 |
+| Mean episode time | 37.77 s | 30.13 s | −7.64 s |
 
-**图 2　不同截止时间下的累计成功数**
+**Figure 2. Cumulative successes at different deadlines.**
 
-预算只有 30 秒时，RUA-R 多完成 20 局。将预算放宽到 60 秒，baseline 反超 6 局。失败也可能提前结束，所以选策略时需要同时看截止时间和最终成功率。
+With a 30-second budget, RUA-R completed 20 more tasks. By 60 seconds the baseline led by six. A failure can also end early, so time alone can mislead when choosing a policy.
 
-### 4.3　消融实验
+### 4.3  Ablations
 
-从固定任务中均匀取 6 局，O、A、B 各 2 局。每个配置都重新请求模型，平均总时保留失败回合。样本很小，增减 1 局成功就相差 16.7 个百分点。
+We sampled two episodes each from O, A, and B and reused the same six cases. Each configuration made fresh model requests. Mean episode time includes failures. A single success changes the rate by 16.7 percentage points.
 
-**表 4　固定 6 局上的策略对照。时间单位为秒**
+**Table 4. Six matched cases per configuration. Times are in seconds.**
 
-| 配置 | 成功 | 平均首动 | 平均整局 | 规划轮数 |
+| Configuration | Successes | First action | Episode | Planning turns |
 | --- | ---: | ---: | ---: | ---: |
-| baseline，同期重跑 | 6/6 | 15.61 | 43.74 | 34 |
-| 合并动作，等完整回复 | 6/6 | 9.73 | 28.22 | 19 |
-| 相同提示，流式执行 | 5/6 | 10.19 | 29.41 | 19 |
-| 放宽只读解析，流式执行 | 6/6 | 8.95 | 24.76 | 15 |
-| 仅用快速模型 | 3/6 | 5.21 | 35.22 | 33 |
-| 首轮两份完整策略竞速 | 6/6 | 5.27 | 24.47 | 19 |
-| RUA-R，并行定位与规划 | 5/6 | 4.29 | 18.50 | 12 |
+| baseline, concurrent rerun | 6/6 | 15.61 | 43.74 | 34 |
+| Grouped actions, wait for completion | 6/6 | 9.73 | 28.22 | 19 |
+| Same prompt, stream actions | 5/6 | 10.19 | 29.41 | 19 |
+| Allow bounded read-only loops | 6/6 | 8.95 | 24.76 | 15 |
+| Fast model alone | 3/6 | 5.21 | 35.22 | 33 |
+| Race two complete plans on turn one | 6/6 | 5.27 | 24.47 | 19 |
+| RUA-R, locate and plan in parallel | 5/6 | 4.29 | 18.50 | 12 |
 
-**合并动作有多大用？** 在这 6 局中，主模型从 34 轮减到 19 轮，整局平均节省 15.52 秒，成功数保持 6/6。
+**Grouping commands.** The planner used 19 turns instead of 34, saving 15.52 seconds per episode. Both configurations finished all six tasks.
 
-**流式执行能单独提速吗？** 固定合并提示，两组都是 19 轮，允许提前执行后平均多用 1.18 秒，少完成一局。这组数据没有显示流式执行单独带来稳定收益。
+**Streaming alone.** With the grouped prompt fixed, both configurations used 19 turns. Early execution took 1.18 seconds longer on average and lost one success. This sample shows no consistent gain from streaming alone.
 
-**快速模型适合做什么？** 独立控制只成功 3/6。限制它只定位、让主模型继续规划后，平均首动缩至 4.29 秒。该配置还允许接近动作前执行受限的只读循环。
+**The fast model’s role.** It completed three tasks when acting alone. Restricting it to localization while the main model planned brought first action down to 4.29 seconds. That configuration also let the parser accept bounded read-only loops before the approach.
 
-**并发本身能省多少？** 固定解析器另做一次对照。先定位再规划与同时启动的平均首动为 4.74 → 4.36 秒，成功数为 5/6 → 6/6，整局平均为 26.20 → 28.96 秒。更早启动未必缩短整局。
+**Concurrency alone.** With a fixed parser, serial and parallel requests reached first action at 4.74 and 4.36 seconds respectively. Successes went from five to six, but average episode time rose from 26.20 to 28.96 seconds.
 
-### 4.4　分组结果与改令响应
+### 4.4  Instruction groups and mid-task changes
 
-**表 5　按指令分组。左为 baseline，右为 RUA-R，平均总耗时含失败回合**
+**Table 5. Each arrow runs from baseline to RUA-R. Mean episode time includes failures.**
 
-| 指令 | 成功数 | 平均总耗时（秒） | 共同成功 | 耗时降幅中位数 |
+| Instruction | Successes | Mean time (s) | Joint successes | Median reduction |
 | --- | ---: | ---: | ---: | ---: |
-| 原任务 O | 27 → 23 / 30 | 32.02 → 26.79 | 23 | 44.7% |
-| 改令 A | 28 → 25 / 30 | 38.42 → 27.55 | 25 | 31.6% |
-| 改令 B | 28 → 28 / 30 | 42.89 → 36.06 | 26 | 29.2% |
+| Original O | 27 → 23 / 30 | 32.02 → 26.79 | 23 | 44.7% |
+| Change A | 28 → 25 / 30 | 38.42 → 27.55 | 25 | 31.6% |
+| Change B | 28 → 28 / 30 | 42.89 → 36.06 | 26 | 29.2% |
 
-**响应改令没有整体提速。** baseline 的 60 局均触发改令，RUA-R 有 4 局没到触发点。在双方都响应的 56 对中，改令后首个新动作平均用时 9.31 → 9.40 秒。版本检查能拦住过期动作，重新规划仍需读取新画面。
+**Goal changes still took about nine seconds.** The baseline triggered all 60 changes. RUA-R missed four. For the 56 pairs with responses on both sides, time to the next command went from 9.31 to 9.40 seconds. The controller can stop obsolete moves immediately, but the planner still has to interpret the new view.
 
-**哪些任务会失手？** 9 局从成功转为失败，其中 4 局是从抽屉拿黑碗，都因空间不足跳过了提前移动。另有 3 局涉及连续搬运两件物品。整体损失无法全部归因于提前移动。
+**Where did the arm struggle?** Four of the nine new failures involved a black bowl inside a drawer. All four skipped the early approach because there was too little clearance. Three others involved moving two objects in sequence. Early motion alone cannot explain all the losses.
 
-**松爪后还能保持成功吗？** LIBERO 首次达标后额外松爪并静置 20 步，baseline 从 83/90 降至 81/90，RUA-R 从 76/90 降至 74/90。只看改令回合，松爪后分别有 54/60 和 51/60 保持成功。复验步骤不计入主实验耗时。
+**Did success survive release?** We opened the gripper after the first success and let the environment settle for 20 steps. Baseline successes fell from 83 to 81 and RUA-R successes from 76 to 74. Among changed goals, 54 and 51 remained successful respectively. These extra steps are outside the main timing.
 
-**遇到遮挡或多物体时回退到 baseline 呢？** 根据失败案例制定分类规则后，在 4 个已知任务的留出初态 20 上各跑 O、A、B。两组都成功 12/12。复用分类时平均耗时 37.00 → 35.47 秒，逐局加回分类耗时后估计为 37.21 秒。
+**A more conservative policy.** After inspecting failures, we defined a rule that falls back to the baseline for ambiguous packaging, occlusion, or multiple objects. On a held-out initial state for four familiar tasks, both methods finished all 12 episodes. With cached routing, mean time fell from 37.00 to 35.47 seconds. Charging each episode for classification brings the estimate to 37.21 seconds.
 
-### 4.5　为什么 RUA 的加速没有 CUA 那么明显
+### 4.5  Why are the gains smaller than in computer use?
 
-**首动加速比为 3.61 倍，整局为 1.25 倍。** 90 对里，RUA-R 每一局都先动，但只有 75 局整局用时更短。机器人启动后还要确认抓取、重新观察和调整位置。
+**First action sped up 3.61×. The full episode sped up 1.25×.** RUA-R started sooner in all 90 pairs but finished sooner in 75. After motion starts, the arm still needs to check grasps, observe the scene again, and correct its pose.
 
-**图 3　把整局拆成启动与后续操作，按每局实际用时取均值**
+**Figure 3. Mean time before and after the first control command.**
 
-**第一段平均省了 10.95 秒。** 首次下发动作从 15.13 秒提前至 4.19 秒。90 局中有 78 局实际执行了快速定位建议，66 局至少一次执行了流式解析出的动作。两个数字有重叠。
+**The first segment saved 10.95 seconds.** First action went from 15.13 to 4.19 seconds. The arm acted on a fast proposal in 78 episodes and executed a streamed move in 66. Those counts overlap.
 
-**第二段多用 3.30 秒。** 首动后到结束从 22.64 秒增至 25.94 秒。即使只看 74 对共同成功，首动后的用时也从 21.80 秒增至 23.78 秒。
+**The second segment took 3.30 seconds longer.** Time after the first action rose from 22.64 to 25.94 seconds. Even across the 74 joint successes it rose from 21.80 to 23.78 seconds.
 
-**只优化第一步能快多少？** 假设第一步立刻开始，之后的过程保持不变，baseline 整局用时就从 37.77 秒降至 22.64 秒，加速比约 1.67 倍。若想继续加速，需要减少中途等待。
+**What if the first move were instant?** Keep everything after the baseline’s first action unchanged. Eliminating all startup time would then reduce the episode from 37.77 to 22.64 seconds, a 1.67× speedup. Larger gains would require cutting waits later in the task.
 
-#### 电脑操作的加速覆盖了哪些环节？
+#### Which parts of computer use got faster?
 
-OpenAI 在《Meet Skydive》中报告，电脑操作（CUA）从看到新信息到点击，默认档的响应速度达到对照组的 17 倍。另一个指标是 OSWorld 2.1 整局用时，约从 11 分钟降至 2 分钟。前者只计一次响应，后者覆盖完整任务。
+In “Meet Skydive,” OpenAI reports a 17× speedup on its default tier for responding to new visual information with a click. A different measure, time per OSWorld 2.1 task, fell from about 11 minutes to about two. The former times one response. The latter covers a complete task.
 
-**表 6　从看见变化到执行下一步，哪一段仍要等？**
+**Table 6. What has to wait before the next action?**
 
-| 环节 | Skydive 的公开描述 | 本实验的 RUA-R |
+| Stage | Skydive, as described by OpenAI | RUA-R in this experiment |
 | --- | --- | --- |
-| 接收新画面 | 操作时持续接收桌面视频 | 一次请求读取固定图像，移动后要再发请求 |
-| 生成下一步 | 同时优化推理、传输与控制 | 调用现成 API，可提前读取输出，无法更新本轮输入 |
-| 执行与反馈 | 操作期间可看见界面变化 | 腕部相机随手臂移动，抓取后还要确认接触结果 |
-| 复用已有计划 | 持续接收操作中的视觉反馈 | 改令后要撤销过期动作，重新读图和规划 |
+| Observing changes | Receives a continuous desktop video feed | Each request sees fixed images. A new view needs another request. |
+| Planning | Optimizes inference, transport, and control together | Streams API output, but cannot change the input mid-request. |
+| Executing | Sees the interface change during actions | Wrist motion changes the view. A grasp requires contact checks. |
+| Updating a plan | Keeps receiving visual feedback | A goal change invalidates pending commands and requires a fresh plan. |
 
-注　CUA 数据和机制来自 OpenAI《Meet Skydive》，参照组为使用相同 GPT-6.1 Terra 的 ChatGPT 电脑操作功能。两项研究的任务、模型和对照组均不同。这里比较可并行的步骤，不能用两组倍数推算机器人与电脑操作的固有速度差。
+Note. OpenAI’s comparison uses the same GPT-6.1 Terra model in ChatGPT computer use. The two studies use different tasks, models, and baselines. We compare opportunities for overlap. The speedups cannot establish an inherent difference between robot and computer use.
 
-**首动之后还能省什么？** 把同一视角下的测量和移动合在一轮，可以省去一次往返。若下一步依赖夹爪移动后的新画面，流式读取当前回复也省不掉下一轮。
+**Where can the arm still save time?** Measuring and moving from one view can share a request. If a decision depends on the view after a move, streaming the first response still leaves another round trip.
 
-**表 6b　90 对主实验的模型调用统计**
+**Table 6b. Model usage across the 90 main pairs.**
 
-| 指标 | baseline | RUA-R |
+| Metric | baseline | RUA-R |
 | --- | ---: | ---: |
-| 主模型请求 | 464 | 287 |
-| 快速定位请求 | 0 | 90 |
-| 全部请求 | 464 | 377 |
-| 每次成功平均请求数 | 5.59 | 4.96 |
-| 已记录输入 token | 4,142,873 | 2,660,758 |
-| 其中缓存命中 | 3,733,632 | 2,373,248 |
-| 已记录输出 token | 45,654 | 60,471 |
+| Main model requests | 464 | 287 |
+| Localization requests | 0 | 90 |
+| Total requests | 464 | 377 |
+| Requests per success | 5.59 | 4.96 |
+| Recorded input tokens | 4,142,873 | 2,660,758 |
+| Cached input tokens | 3,733,632 | 2,373,248 |
+| Recorded output tokens | 45,654 | 60,471 |
 
-模型总请求减少 18.75%，已记录输出 token 增加 32.45%。部分定位请求缺少完整用量，无法仅根据请求数推断费用。
+Total requests fell 18.75%, while recorded output tokens rose 32.45%. Some localization requests lack complete usage records. Request counts alone cannot tell us how costs changed.
 
-**如果等待时物理世界继续运行呢？** 在 LIBERO 的 6 对压力测试中，仿真按 20 Hz 继续推进，等待也消耗步数预算。每局只有 11–15 秒，RUA-R 虽然都开始了动作，两组都没能完成任务。
+**What if physics keeps running?** In a separate six-pair test, simulation advanced at 20 Hz and waits consumed the step budget. Each episode had only 11–15 seconds. RUA-R started moving in all six, but neither method completed a task.
 
-**表 6c　持续推进物理的 20 Hz 压力测试**
+**Table 6c. Continuous physics at 20 Hz.**
 
-| LIBERO 六对回合 | baseline | RUA-R |
+| Six LIBERO pairs | baseline | RUA-R |
 | --- | ---: | ---: |
-| 总物理步数 | 1,700 | 1,700 |
-| 保持姿态的步数 | 1,657 | 1,237 |
-| 主动控制步数 | 43 | 463 |
-| 出现主动控制的回合 | 1/6 | 6/6 |
-| 成功回合 | 0/6 | 0/6 |
+| Total physics steps | 1,700 | 1,700 |
+| Hold steps | 1,657 | 1,237 |
+| Active steps | 43 | 463 |
+| Episodes with active control | 1/6 | 6/6 |
+| Successes | 0/6 | 0/6 |
 
-注　两组步间隔的第 99 百分位分别为 50.43 和 168.85 毫秒。主实验在等待时暂停物理，其耗时降幅不能证明已实现实时控制。
+Note. The 99th-percentile step intervals were 50.43 and 168.85 ms. The main experiment pauses physics during waits. Its speedup does not demonstrate real-time control.
 
-### 4.6　轨迹回放与逐局结果
+### 4.6  Trajectory replays and trial records
 
-**图 4　五组 LIBERO 同步回放**
+**Figure 4. Five synchronized LIBERO replays.**
 
-两侧从环境就绪时对齐，原速段保留模型等待和收尾。后半段移除等待，按每秒 20 个控制步重放动作细节。baseline 缺少逐步时间戳，同一指令内的画面按耗时插值。表中的时刻来自实际日志。案例用于说明机制，整体结论以全部回合为准。
+Both sides start when the environment is ready. The first segment preserves model waits and shutdown. The second removes waits and plays motion at 20 control steps per second. We interpolate frames within baseline commands where step timestamps are unavailable. Reported times come from the logs. Each clip shows one case.
 
-**表 7　90 对回合明细**
+**Table 7. All 90 paired trials.**
 
-每行先列 baseline、再列 RUA-R。两种方法都成功时才计算耗时降幅。未触发改令、单方失败和双方失败的回合均保留。
+Each row lists the baseline first and RUA-R second. The time reduction is defined only for joint successes. Filters retain missed changes and failed attempts.
 
-**实现与版本。** 方法参考 Freefall 的 Skydive 复现（2f7aa07），执行器基于 HexaShell（a7a4914）。LIBERO 使用 robosuite 1.4.0 与 MuJoCo 3.2.3。计时来自本次仿真日志。
+**Implementation.** Freefall’s Skydive reproduction (2f7aa07) inspired the method. The controller builds on HexaShell (a7a4914). LIBERO runs with robosuite 1.4.0 and MuJoCo 3.2.3. All robot timings come from simulation logs.
