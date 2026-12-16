@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="830" viewBox="0 0 1120 830" role="img" aria-labelledby="title desc">
-<title id="title">RUA-R planning and execution</title>
+<title id="title">SkyRUA-R planning and execution</title>
 <desc id="desc">Both models receive the first observation. The controller checks a pixel target, begins moving at 3.82 seconds, then resumes the streamed program. The butter reaches the basket at 10.89 seconds.</desc>
 <rect width="1120" height="830" rx="18" fill="#fffefa"/>
 <rect x="1" y="1" width="1118" height="828" rx="17" fill="none" stroke="#ced8d1" stroke-width="2"/>
 <g font-family="Arial,Helvetica,sans-serif" fill="#122e2b">
 <g font-weight="600">
 <text x="36" y="50" font-size="31">Parallel planning, one controller</text>
-<text x="1083" y="47" text-anchor="end" font-family="Arial,sans-serif" font-size="19" letter-spacing="1.8" fill="#496864">RUA-R   /   LIBERO</text>
+<text x="1083" y="47" text-anchor="end" font-family="Arial,sans-serif" font-size="19" letter-spacing="1.8" fill="#496864">SkyRUA-R   /   LIBERO</text>
 </g>
 <path d="M36 73H1084" stroke="#ccd7d0" stroke-width="2"/>
 

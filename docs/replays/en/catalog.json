@@ -10,7 +10,7 @@
       "portrait"
     ],
     "detail": 17.6,
-    "summary": "RUA-R finished 4.47 seconds sooner. The arm took 16 steps after localization and another 24 using the first complete move in the stream.",
+    "summary": "SkyRUA-R finished 4.47 seconds sooner. The arm took 16 steps after localization and another 24 using the first complete move in the stream.",
     "runs": [
       {
         "system": "baseline",
@@ -23,7 +23,7 @@
         "control_steps": 144
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 11.030961856013164,
         "first_action_s": 3.8203907510032877,
         "first_success_s": 10.888146229030099,
@@ -45,7 +45,7 @@
       "portrait"
     ],
     "detail": 40.233333333333334,
-    "summary": "RUA-R finished 11.49 seconds sooner, although it took 1.58 seconds longer to act on the revised goal.",
+    "summary": "SkyRUA-R finished 11.49 seconds sooner, although it took 1.58 seconds longer to act on the revised goal.",
     "runs": [
       {
         "system": "baseline",
@@ -58,7 +58,7 @@
         "control_steps": 204
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 26.887566393008456,
         "first_action_s": 3.9822626459645107,
         "first_success_s": 26.88104878598824,
@@ -80,7 +80,7 @@
       "portrait"
     ],
     "detail": 56.03333333333333,
-    "summary": "RUA-R moved at 2.93 seconds but used all 300 steps without success. The baseline finished at 22.53 seconds.",
+    "summary": "SkyRUA-R moved at 2.93 seconds but used all 300 steps without success. The baseline finished at 22.53 seconds.",
     "runs": [
       {
         "system": "baseline",
@@ -93,7 +93,7 @@
         "control_steps": 90
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 54.17482855002163,
         "first_action_s": 2.931468876020517,
         "first_success_s": null,
@@ -115,7 +115,7 @@
       "portrait"
     ],
     "detail": 20.833333333333332,
-    "summary": "RUA-R reached the goal 9.05 seconds sooner. The fast model enabled an initial 16-step approach.",
+    "summary": "SkyRUA-R reached the goal 9.05 seconds sooner. The fast model enabled an initial 16-step approach.",
     "runs": [
       {
         "system": "baseline",
@@ -128,7 +128,7 @@
         "control_steps": 124
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 9.815518916002475,
         "first_action_s": 3.259572973998729,
         "first_success_s": 9.659373412025161,
@@ -150,7 +150,7 @@
       "portrait"
     ],
     "detail": 38.766666666666666,
-    "summary": "RUA-R finished 16.70 seconds sooner. Its first action after the goal change took an extra 1.42 seconds.",
+    "summary": "SkyRUA-R finished 16.70 seconds sooner. Its first action after the goal change took an extra 1.42 seconds.",
     "runs": [
       {
         "system": "baseline",
@@ -163,7 +163,7 @@
         "control_steps": 123
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 20.222571139980573,
         "first_action_s": 3.4711811870220117,
         "first_success_s": 20.216436156013515,

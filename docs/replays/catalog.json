@@ -10,7 +10,7 @@
       "portrait"
     ],
     "detail": 17.6,
-    "summary": "这次 RUA-R 比 baseline 早 4.47 秒达标。快模型根据起始画面定位，机械臂先移动 16 步。随后用已生成的代码提前执行了 24 步。",
+    "summary": "这次 SkyRUA-R 比 baseline 早 4.47 秒达标。快模型根据起始画面定位，机械臂先移动 16 步。随后用已生成的代码提前执行了 24 步。",
     "runs": [
       {
         "system": "baseline",
@@ -23,7 +23,7 @@
         "control_steps": 144
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 11.030961856013164,
         "first_action_s": 3.8203907510032877,
         "first_success_s": 10.888146229030099,
@@ -45,7 +45,7 @@
       "portrait"
     ],
     "detail": 40.233333333333334,
-    "summary": "这次 RUA-R 比 baseline 早 11.49 秒达标。改令后等待首条控制的时间增加了 1.58 秒。",
+    "summary": "这次 SkyRUA-R 比 baseline 早 11.49 秒达标。改令后等待首条控制的时间增加了 1.58 秒。",
     "runs": [
       {
         "system": "baseline",
@@ -58,7 +58,7 @@
         "control_steps": 204
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 26.887566393008456,
         "first_action_s": 3.9822626459645107,
         "first_success_s": 26.88104878598824,
@@ -80,7 +80,7 @@
       "portrait"
     ],
     "detail": 56.03333333333333,
-    "summary": "RUA-R 在 2.93 秒就下发了控制，执行完 300 步仍未达标。baseline 在 22.53 秒达标。",
+    "summary": "SkyRUA-R 在 2.93 秒就下发了控制，执行完 300 步仍未达标。baseline 在 22.53 秒达标。",
     "runs": [
       {
         "system": "baseline",
@@ -93,7 +93,7 @@
         "control_steps": 90
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 54.17482855002163,
         "first_action_s": 2.931468876020517,
         "first_success_s": null,
@@ -115,7 +115,7 @@
       "portrait"
     ],
     "detail": 20.833333333333332,
-    "summary": "这次 RUA-R 比 baseline 早 9.05 秒达标。快模型根据起始画面定位，机械臂先移动 16 步。",
+    "summary": "这次 SkyRUA-R 比 baseline 早 9.05 秒达标。快模型根据起始画面定位，机械臂先移动 16 步。",
     "runs": [
       {
         "system": "baseline",
@@ -128,7 +128,7 @@
         "control_steps": 124
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 9.815518916002475,
         "first_action_s": 3.259572973998729,
         "first_success_s": 9.659373412025161,
@@ -150,7 +150,7 @@
       "portrait"
     ],
     "detail": 38.766666666666666,
-    "summary": "这次 RUA-R 比 baseline 早 16.70 秒达标。改令后等待首条控制的时间增加了 1.42 秒。",
+    "summary": "这次 SkyRUA-R 比 baseline 早 16.70 秒达标。改令后等待首条控制的时间增加了 1.42 秒。",
     "runs": [
       {
         "system": "baseline",
@@ -163,7 +163,7 @@
         "control_steps": 123
       },
       {
-        "system": "RUA-R",
+        "system": "SkyRUA-R",
         "elapsed_s": 20.222571139980573,
         "first_action_s": 3.4711811870220117,
         "first_success_s": 20.216436156013515,

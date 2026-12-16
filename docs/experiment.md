@@ -2,7 +2,7 @@
 
 **English** · [中文](experiment.zh-CN.md) · [Back to the project](../README.md)
 
-[Article](https://tom-zgt.github.io/RUA-R/) · [Task manifest](../cases.csv) · [Trial records](../results/paired.en.csv) · [Summary](../results/summary.json)
+[Article](https://tom-zgt.github.io/SkyRUA-R/) · [Task manifest](../cases.csv) · [Trial records](../results/paired.en.csv) · [Summary](../results/summary.json)
 
 ## Protocol
 
@@ -11,7 +11,7 @@ For each task we selected initial states 10, 11, and 12. Each state has the orig
 | Method | Runner mode | Execution |
 | --- | --- | --- |
 | baseline | baseline | Original HexaShell prompt, wait for the entire program |
-| RUA-R | parallel | Locate and plan concurrently, group commands, stream the first complete move |
+| SkyRUA-R | parallel | Locate and plan concurrently, group commands, stream the first complete move |
 
 The logged model identifiers are GPT-6.3-Astra and GPT-6.2-Sol-Plus. Both methods use the same planner. The fast model returns a pixel in the first turn with an output limit of 128 tokens. In 78 of 90 episodes the controller moved early using that proposal. Both methods disable preset task skills and SAM3.
 
@@ -19,10 +19,10 @@ The main comparison reuses baseline records with complete responses. The public 
 
 ## Measurement and uncertainty
 
-- CSV prefixes `base` and `new` represent baseline and RUA-R. The first action is the first issued control command. Total time includes shutdown. Deadline counts use the first success timestamp. Time after first action includes later model calls, control, and new observations.
-- Every episode contributes its actual elapsed time to the mean and total. Among 74 joint successes we compute 100% × (1 − RUA-R time / baseline time) per pair, then take the median.
+- CSV prefixes `base` and `new` represent baseline and SkyRUA-R. The first action is the first issued control command. Total time includes shutdown. Deadline counts use the first success timestamp. Time after first action includes later model calls, control, and new observations.
+- Every episode contributes its actual elapsed time to the mean and total. Among 74 joint successes we compute 100% × (1 − SkyRUA-R time / baseline time) per pair, then take the median.
 - With seed 1216, we resample tasks 2,000 times with replacement, keeping all three states and O, A, B together. The 95% interval is [−17.78, −1.11] percentage points for the change in success rate and [19.95%, 36.90%] for the median time reduction.
-- Independent replays cover 180 trajectories. Minimum success targets were 26/30 for original tasks, 55/60 for changes, and 53/60 after release on changed goals. RUA-R achieved 23/30, 53/60, and 51/60 respectively. After opening the gripper and settling for 20 more steps, the baseline retained 81/90 successes and RUA-R retained 74/90. These checks fall outside the main timer.
+- Independent replays cover 180 trajectories. Minimum success targets were 26/30 for original tasks, 55/60 for changes, and 53/60 after release on changed goals. SkyRUA-R achieved 23/30, 53/60, and 51/60 respectively. After opening the gripper and settling for 20 more steps, the baseline retained 81/90 successes and SkyRUA-R retained 74/90. These checks fall outside the main timer.
 - See [physical progress checks](../results/direction.csv). An earlier first command can still move the wrong way. Replay frames within baseline commands use interpolation where individual step times are missing. The timing tables use logged measurements.
 
 The [English trial table](../results/paired.en.csv) and [Chinese trial table](../results/paired.csv) share the same IDs and measurements. For offline recomputation run `python3 report.py results/paired.en.csv`.

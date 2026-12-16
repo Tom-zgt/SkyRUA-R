@@ -1,10 +1,10 @@
-# RUA-R · Planning and acting in parallel
+# SkyRUA-R · Planning and acting in parallel
 
 **English** · [中文](README.zh-CN.md)
 
-[**Read the interactive article and watch five replays**](https://tom-zgt.github.io/RUA-R/) · [Setup](docs/setup.md) · [Experiment details](docs/experiment.md) · [90 paired trials](results/paired.en.csv)
+[**Read the interactive article and watch five replays**](https://tom-zgt.github.io/SkyRUA-R/) · [Setup](docs/setup.md) · [Experiment details](docs/experiment.md) · [90 paired trials](results/paired.en.csv)
 
-Can a robot start reaching before a vision-language model finishes writing the grasp program? RUA-R asks a fast model to locate the target while the main model plans the task. A single controller checks reachability, executes complete moves from the stream, and stops obsolete actions when the goal changes. No training is required.
+Can a robot start reaching before a vision-language model finishes writing the grasp program? SkyRUA-R asks a fast model to locate the target while the main model plans the task. A single controller checks reachability, executes complete moves from the stream, and stops obsolete actions when the goal changes. No training is required.
 
 ![Two LIBERO arms start from the same state. The first segment includes the waits. The second shows the motion step by step.](docs/img/butter-en.webp)
 
@@ -12,7 +12,7 @@ Can a robot start reaching before a vision-language model finishes writing the g
 
 We tested 10 tasks, three initial states per task, and three instructions per state. Each of the 90 pairs starts from the same state with the same budget.
 
-| Metric | baseline | RUA-R |
+| Metric | baseline | SkyRUA-R |
 | --- | ---: | ---: |
 | Mean time to first action | 15.13 s | 4.19 s |
 | Mean episode time, including failures | 37.77 s | 30.13 s |
@@ -21,7 +21,7 @@ We tested 10 tasks, three initial states per task, and three instructions per st
 | Completed by 60 s | 77/90 | 71/90 |
 | Final successes | 83/90 | 76/90 |
 
-**Mean episode time fell 20.24%. Final success fell 7.78 percentage points.** Of the 74 pairs in which both methods succeeded, RUA-R finished sooner in 64. The median paired reduction was 31.5%. We reused historical baseline runs, so service load may affect timing. The results cover a development subset of LIBERO.
+**Mean episode time fell 20.24%. Final success fell 7.78 percentage points.** Of the 74 pairs in which both methods succeeded, SkyRUA-R finished sooner in 64. The median paired reduction was 31.5%. We reused historical baseline runs, so service load may affect timing. The results cover a development subset of LIBERO.
 
 ## Run one episode
 
@@ -56,4 +56,4 @@ node tests/check_table.cjs
 
 [Method diagram](docs/img/method-en.svg) · [Article in Markdown](docs/blog.md) · [Ablations](results/ablations.csv) · [Replay details](docs/replays/en/catalog.json)
 
-[Freefall](https://github.com/walidboulanouar/freefall) inspired the streaming approach. RUA-R builds on [HexaShell](https://github.com/HexaFuture/HexaShell) and uses tasks from [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO). Obtain third-party software, simulation assets, and model access separately under their respective terms.
+[Freefall](https://github.com/walidboulanouar/freefall) inspired the streaming approach. SkyRUA-R builds on [HexaShell](https://github.com/HexaFuture/HexaShell) and uses tasks from [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO). Obtain third-party software, simulation assets, and model access separately under their respective terms.

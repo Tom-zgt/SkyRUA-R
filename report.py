@@ -139,10 +139,10 @@ if __name__ == "__main__":
     a = p.parse_args()
     with a.table.open(encoding="utf-8-sig") as stream:
         metrics = summary(list(csv.DictReader(stream)))
-    print(f"{'Group':16}{'n':>4}{'baseline':>10}{'RUA-R':>8}{'Both succeeded':>17}   Median elapsed reduction")
+    print(f"{'Group':16}{'n':>4}{'baseline':>10}{'SkyRUA-R':>11}{'Both succeeded':>17}   Median elapsed reduction")
     for name, g in metrics.items():
         print(
-            f"{name:16}{g['n']:4}{g['base']['success']:10}{g['new']['success']:8}{g['matched_success']['n']:17}   {g['matched_success']['median_reduction_pct']}%"
+            f"{name:16}{g['n']:4}{g['base']['success']:10}{g['new']['success']:11}{g['matched_success']['n']:17}   {g['matched_success']['median_reduction_pct']}%"
         )
     if a.json:
         a.json.write_text(json.dumps(metrics, indent=2) + "\n")

@@ -1,10 +1,10 @@
-# RUA-R · 让机械臂边规划边行动
+# SkyRUA-R · 让机械臂边规划边行动
 
 [English](README.md) · **中文**
 
-[**阅读单页博客与五组同步回放**](https://tom-zgt.github.io/RUA-R/zh.html) · [实验方法](docs/experiment.zh-CN.md) · [逐局数据](results/paired.csv) · [环境准备](docs/setup.zh-CN.md)
+[**阅读单页博客与五组同步回放**](https://tom-zgt.github.io/SkyRUA-R/zh.html) · [实验方法](docs/experiment.zh-CN.md) · [逐局数据](results/paired.csv) · [环境准备](docs/setup.zh-CN.md)
 
-机械臂能不能在视觉语言模型写完抓取程序前，先往目标靠近？RUA-R 让一个模型定位目标，另一个模型同时规划。执行器检查可达性，提前执行已完整生成的移动指令，并在用户改令时停止过期动作。整个过程无需训练。
+机械臂能不能在视觉语言模型写完抓取程序前，先往目标靠近？SkyRUA-R 让一个模型定位目标，另一个模型同时规划。执行器检查可达性，提前执行已完整生成的移动指令，并在用户改令时停止过期动作。整个过程无需训练。
 
 ![LIBERO 黄油入篮的同步回放，先保留等待再慢放动作](docs/img/butter.webp)
 
@@ -12,7 +12,7 @@
 
 10 个任务 × 3 个初态 × 3 种指令，共 90 对回合。每对使用相同初态和预算。速度与成功率需要一起看。
 
-| 指标 | baseline | RUA-R |
+| 指标 | baseline | SkyRUA-R |
 | --- | ---: | ---: |
 | 平均首动 | 15.13 秒 | 4.19 秒 |
 | 平均整局，包含失败 | 37.77 秒 | 30.13 秒 |
@@ -34,7 +34,7 @@ export FAST_MODEL="your-grounding-model"
 python run.py --mode parallel
 ```
 
-默认任务为黄油入篮。以下命令分别运行相同初态的 baseline、单模型流式执行和搬碗途中改放柜顶的 RUA-R。
+默认任务为黄油入篮。以下命令分别运行相同初态的 baseline、单模型流式执行和搬碗途中改放柜顶的 SkyRUA-R。
 
 ```bash
 python run.py --mode baseline

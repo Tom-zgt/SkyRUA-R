@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="830" viewBox="0 0 1120 830" role="img" aria-labelledby="title desc">
-<title id="title">RUA-R 的并行规划与执行时序</title>
+<title id="title">SkyRUA-R 的并行规划与执行时序</title>
 <desc id="desc">LIBERO 首帧同时发给快模型和主模型。单一控制器先检查快模型给出的目标像素，再按主模型的完整指令接续执行。改令后停掉旧动作，把新指令和当前画面交回主模型。图下方是黄油入篮单次实测，首次移动在 3.82 秒，可执行的第一段程序在 7.44 秒到达，10.13 秒收齐回复，10.89 秒任务达标。</desc>
 <rect width="1120" height="830" rx="18" fill="#fffefa"/>
 <rect x="1" y="1" width="1118" height="828" rx="17" fill="none" stroke="#ced8d1" stroke-width="2"/>
 <g font-family="PingFang SC,Hiragino Sans GB,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" fill="#122e2b">
 <g font-weight="600">
 <text x="36" y="50" font-size="31">定位和规划同时开始，控制器逐步执行</text>
-<text x="1083" y="47" text-anchor="end" font-family="Arial,sans-serif" font-size="19" letter-spacing="1.8" fill="#496864">RUA-R   /   LIBERO</text>
+<text x="1083" y="47" text-anchor="end" font-family="Arial,sans-serif" font-size="19" letter-spacing="1.8" fill="#496864">SkyRUA-R   /   LIBERO</text>
 </g>
 <path d="M36 73H1084" stroke="#ccd7d0" stroke-width="2"/>
 

@@ -1,6 +1,6 @@
-# How much faster can a robot arm move with RUA-R?
+# How much faster can a robot arm move with SkyRUA-R?
 
-**English** · [中文](blog.zh-CN.md) · [Interactive article and replays](https://tom-zgt.github.io/RUA-R/)
+**English** · [中文](blog.zh-CN.md) · [Interactive article and replays](https://tom-zgt.github.io/SkyRUA-R/)
 
 ## Introduction
 
@@ -10,11 +10,11 @@ Freefall, an open-source implementation inspired by Skydive, gave us a way to st
 
 **Can a robot start reaching while the model is still planning, finish sooner, and keep its success rate?**
 
-Across **90 paired LIBERO trials**, RUA-R moved first in every pair and saved **7.64 seconds per episode** on average. At 30 seconds it had completed 20 more tasks. By the end of the full budget it had completed seven fewer. The choice depends on the deadline and the cost of a failed attempt.
+Across **90 paired LIBERO trials**, SkyRUA-R moved first in every pair and saved **7.64 seconds per episode** on average. At 30 seconds it had completed 20 more tasks. By the end of the full budget it had completed seven fewer. The choice depends on the deadline and the cost of a failed attempt.
 
 ## Method
 
-![RUA-R method diagram and a timed LIBERO episode](img/method-en.svg)
+![SkyRUA-R method diagram and a timed LIBERO episode](img/method-en.svg)
 
 ### One episode, step by step
 
@@ -58,7 +58,7 @@ Does an earlier first action shorten the whole episode? How much do grouped comm
 
 **baseline** uses HexaShell. GPT-6.3-Astra reads two 512 × 512 views, one external and one from the wrist. The controller waits for a complete tool call before acting.
 
-**RUA-R** keeps the same planner and control interface. It groups steps and starts the first independently executable move from the stream. On the first turn GPT-6.2-Sol-Plus locates the target in parallel, with a 128-token output limit. Both configurations disable preset task skills and SAM3. Neither requires training.
+**SkyRUA-R** keeps the same planner and control interface. It groups steps and starts the first independently executable move from the stream. On the first turn GPT-6.2-Sol-Plus locates the target in parallel, with a 128-token output limit. Both configurations disable preset task skills and SAM3. Neither requires training.
 
 ### 3.2  Tasks and pairing
 
@@ -80,7 +80,7 @@ The tasks span LIBERO-Spatial, LIBERO-Object, LIBERO-Goal, and LIBERO-10. Each o
 
 **Speed.** For each pair in which both methods succeeded, we calculate the reduction below and report its median. Our targets were a median reduction of at least 25% and a success-rate loss of at most three percentage points.
 
-**Paired time reduction = 100% × (1 − RUA-R time / baseline time)**
+**Paired time reduction = 100% × (1 − SkyRUA-R time / baseline time)**
 
 **Responsiveness.** First action measures time from environment readiness to the first control command. Response to a goal change measures time from the trigger to the first new command. Either action can still be wrong.
 
@@ -92,11 +92,11 @@ Note. The main comparison uses historical baseline runs. Only the ablation subse
 
 ### 4.1  Main comparison
 
-**Mean episode time fell 20.24%, while success fell 7.78 percentage points.** RUA-R finished sooner in 64 of the 74 pairs in which both methods succeeded. The median time reduction of 31.5% met the speed target. The loss in success exceeded the three-point tolerance.
+**Mean episode time fell 20.24%, while success fell 7.78 percentage points.** SkyRUA-R finished sooner in 64 of the 74 pairs in which both methods succeeded. The median time reduction of 31.5% met the speed target. The loss in success exceeded the three-point tolerance.
 
 **Table 2. Paired LIBERO results. The first five rows cover all 90 pairs. The last three cover the 74 joint successes.**
 
-| Metric | baseline | RUA-R | Change |
+| Metric | baseline | SkyRUA-R | Change |
 | --- | ---: | ---: | ---: |
 | Successes | 83 / 90 | 76 / 90 | −7 |
 | Success rate | 92.22% | 84.44% | −7.78 pp |
@@ -109,15 +109,15 @@ Note. The main comparison uses historical baseline runs. Only the ablation subse
 
 Note. Changes use unrounded times. The median of individual reductions differs from the reduction in mean time. “pp” means percentage points.
 
-**How stable is the result?** The 95% bootstrap interval for the median reduction was [19.95%, 36.90%]. For the success-rate change it was [−17.78, −1.11] percentage points. Of the other 16 pairs, only the baseline succeeded in nine, only RUA-R succeeded in two, and both failed in five.
+**How stable is the result?** The 95% bootstrap interval for the median reduction was [19.95%, 36.90%]. For the success-rate change it was [−17.78, −1.11] percentage points. Of the other 16 pairs, only the baseline succeeded in nine, only SkyRUA-R succeeded in two, and both failed in five.
 
-**Excluding the six ablation cases** leaves 84 pairs. The baseline succeeded in 77 and RUA-R in 70. The median reduction stayed at 31.5% across 68 joint successes.
+**Excluding the six ablation cases** leaves 84 pairs. The baseline succeeded in 77 and SkyRUA-R in 70. The median reduction stayed at 31.5% across 68 joint successes.
 
 ### 4.2  Deadlines and task completion
 
 **Table 3. Success by deadline and actual time spent across all 90 pairs.**
 
-| Metric | baseline | RUA-R | Change |
+| Metric | baseline | SkyRUA-R | Change |
 | --- | ---: | ---: | ---: |
 | SR@30 s | 29/90 (32.2%) | 49/90 (54.4%) | +20 |
 | SR@60 s | 77/90 (85.6%) | 71/90 (78.9%) | −6 |
@@ -126,7 +126,7 @@ Note. Changes use unrounded times. The median of individual reductions differs f
 
 **Figure 2. Cumulative successes at different deadlines.**
 
-With a 30-second budget, RUA-R completed 20 more tasks. By 60 seconds the baseline led by six. A failure can also end early, so time alone can mislead when choosing a policy.
+With a 30-second budget, SkyRUA-R completed 20 more tasks. By 60 seconds the baseline led by six. A failure can also end early, so time alone can mislead when choosing a policy.
 
 ### 4.3  Ablations
 
@@ -142,7 +142,7 @@ We sampled two episodes each from O, A, and B and reused the same six cases. Eac
 | Allow bounded read-only loops | 6/6 | 8.95 | 24.76 | 15 |
 | Fast model alone | 3/6 | 5.21 | 35.22 | 33 |
 | Race two complete plans on turn one | 6/6 | 5.27 | 24.47 | 19 |
-| RUA-R, locate and plan in parallel | 5/6 | 4.29 | 18.50 | 12 |
+| SkyRUA-R, locate and plan in parallel | 5/6 | 4.29 | 18.50 | 12 |
 
 **Grouping commands.** The planner used 19 turns instead of 34, saving 15.52 seconds per episode. Both configurations finished all six tasks.
 
@@ -154,7 +154,7 @@ We sampled two episodes each from O, A, and B and reused the same six cases. Eac
 
 ### 4.4  Instruction groups and mid-task changes
 
-**Table 5. Each arrow runs from baseline to RUA-R. Mean episode time includes failures.**
+**Table 5. Each arrow runs from baseline to SkyRUA-R. Mean episode time includes failures.**
 
 | Instruction | Successes | Mean time (s) | Joint successes | Median reduction |
 | --- | ---: | ---: | ---: | ---: |
@@ -162,17 +162,17 @@ We sampled two episodes each from O, A, and B and reused the same six cases. Eac
 | Change A | 28 → 25 / 30 | 38.42 → 27.55 | 25 | 31.6% |
 | Change B | 28 → 28 / 30 | 42.89 → 36.06 | 26 | 29.2% |
 
-**Goal changes still took about nine seconds.** The baseline triggered all 60 changes. RUA-R missed four. For the 56 pairs with responses on both sides, time to the next command went from 9.31 to 9.40 seconds. The controller can stop obsolete moves immediately, but the planner still has to interpret the new view.
+**Goal changes still took about nine seconds.** The baseline triggered all 60 changes. SkyRUA-R missed four. For the 56 pairs with responses on both sides, time to the next command went from 9.31 to 9.40 seconds. The controller can stop obsolete moves immediately, but the planner still has to interpret the new view.
 
 **Where did the arm struggle?** Four of the nine new failures involved a black bowl inside a drawer. All four skipped the early approach because there was too little clearance. Three others involved moving two objects in sequence. Early motion alone cannot explain all the losses.
 
-**Did success survive release?** We opened the gripper after the first success and let the environment settle for 20 steps. Baseline successes fell from 83 to 81 and RUA-R successes from 76 to 74. Among changed goals, 54 and 51 remained successful respectively. These extra steps are outside the main timing.
+**Did success survive release?** We opened the gripper after the first success and let the environment settle for 20 steps. Baseline successes fell from 83 to 81 and SkyRUA-R successes from 76 to 74. Among changed goals, 54 and 51 remained successful respectively. These extra steps are outside the main timing.
 
 **A more conservative policy.** After inspecting failures, we defined a rule that falls back to the baseline for ambiguous packaging, occlusion, or multiple objects. On a held-out initial state for four familiar tasks, both methods finished all 12 episodes. With cached routing, mean time fell from 37.00 to 35.47 seconds. Charging each episode for classification brings the estimate to 37.21 seconds.
 
 ### 4.5  Why are the gains smaller than in computer use?
 
-**First action sped up 3.61×. The full episode sped up 1.25×.** RUA-R started sooner in all 90 pairs but finished sooner in 75. After motion starts, the arm still needs to check grasps, observe the scene again, and correct its pose.
+**First action sped up 3.61×. The full episode sped up 1.25×.** SkyRUA-R started sooner in all 90 pairs but finished sooner in 75. After motion starts, the arm still needs to check grasps, observe the scene again, and correct its pose.
 
 **Figure 3. Mean time before and after the first control command.**
 
@@ -188,7 +188,7 @@ In “Meet Skydive,” OpenAI reports a 17× speedup on its default tier for res
 
 **Table 6. What has to wait before the next action?**
 
-| Stage | Skydive, as described by OpenAI | RUA-R in this experiment |
+| Stage | Skydive, as described by OpenAI | SkyRUA-R in this experiment |
 | --- | --- | --- |
 | Observing changes | Receives a continuous desktop video feed | Each request sees fixed images. A new view needs another request. |
 | Planning | Optimizes inference, transport, and control together | Streams API output, but cannot change the input mid-request. |
@@ -201,7 +201,7 @@ Note. OpenAI’s comparison uses the same GPT-6.1 Terra model in ChatGPT compute
 
 **Table 6b. Model usage across the 90 main pairs.**
 
-| Metric | baseline | RUA-R |
+| Metric | baseline | SkyRUA-R |
 | --- | ---: | ---: |
 | Main model requests | 464 | 287 |
 | Localization requests | 0 | 90 |
@@ -213,11 +213,11 @@ Note. OpenAI’s comparison uses the same GPT-6.1 Terra model in ChatGPT compute
 
 Total requests fell 18.75%, while recorded output tokens rose 32.45%. Some localization requests lack complete usage records. Request counts alone cannot tell us how costs changed.
 
-**What if physics keeps running?** In a separate six-pair test, simulation advanced at 20 Hz and waits consumed the step budget. Each episode had only 11–15 seconds. RUA-R started moving in all six, but neither method completed a task.
+**What if physics keeps running?** In a separate six-pair test, simulation advanced at 20 Hz and waits consumed the step budget. Each episode had only 11–15 seconds. SkyRUA-R started moving in all six, but neither method completed a task.
 
 **Table 6c. Continuous physics at 20 Hz.**
 
-| Six LIBERO pairs | baseline | RUA-R |
+| Six LIBERO pairs | baseline | SkyRUA-R |
 | --- | ---: | ---: |
 | Total physics steps | 1,700 | 1,700 |
 | Hold steps | 1,657 | 1,237 |
@@ -235,6 +235,6 @@ Both sides start when the environment is ready. The first segment preserves mode
 
 **Table 7. All 90 paired trials.**
 
-Each row lists the baseline first and RUA-R second. The time reduction is defined only for joint successes. Filters retain missed changes and failed attempts.
+Each row lists the baseline first and SkyRUA-R second. The time reduction is defined only for joint successes. Filters retain missed changes and failed attempts.
 
 **Implementation.** Freefall’s Skydive reproduction (2f7aa07) inspired the method. The controller builds on HexaShell (a7a4914). LIBERO runs with robosuite 1.4.0 and MuJoCo 3.2.3. All robot timings come from simulation logs.
